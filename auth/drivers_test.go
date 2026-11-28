@@ -163,8 +163,12 @@ func TestMemoryUserProvider_ZeroValue(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RegisterUser: %v", err)
 	}
-	if u, err := p.GetByEmail(email); err != nil || *u != *registered.(*User) {
-		t.Fatalf("GetByEmail after registration = %v, %v; want %v", u, err, registered)
+	want, ok := registered.(*User)
+	if !ok || want == nil {
+		t.Fatalf("RegisterUser = %v (%T), want a user", registered, registered)
+	}
+	if u, err := p.GetByEmail(email); err != nil || u == nil || *u != *want {
+		t.Fatalf("GetByEmail after registration = %v, %v; want %v", u, err, want)
 	}
 }
 
