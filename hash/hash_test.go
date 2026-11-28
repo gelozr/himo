@@ -203,18 +203,12 @@ func TestManager_SetDefault(t *testing.T) {
 		method  hash.Method
 		wantErr error
 	}{
-		{name: "hasher found", method: hash.Method("mock")},
+		{name: "hasher found", method: hash.Argon2ID},
 		{name: "hasher not found", method: hash.Method("not found hasher"), wantErr: hash.ErrHasherNotFound},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if tt.name == "hasher found" {
-				if err := hasher.Extend(tt.method, &mockHasher{}); err != nil {
-					t.Fatalf("SetDefault() error = %v, want nil", err)
-				}
-			}
-
 			err := hasher.SetDefault(tt.method)
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("SetDefault() error = %v, want %v", err, tt.wantErr)
