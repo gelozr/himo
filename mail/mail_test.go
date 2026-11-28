@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/mail"
 	"net/textproto"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -269,9 +270,13 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 				t.Fatal(err)
 			}
 			msg := <-got
-			want := "MAIL FROM:<" + tc.from + "> BODY=8BITMIME SMTPUTF8\nRCPT TO:<" + m.To[0].Address + ">\nRCPT TO:<" + tc.to + ">"
-			if envelope := strings.Join(msg.envelope, "\n"); envelope != want {
-				t.Errorf("envelope = %q, want %q", envelope, want)
+			want := []string{
+				"MAIL FROM:<" + tc.from + "> BODY=8BITMIME SMTPUTF8",
+				"RCPT TO:<" + m.To[0].Address + ">",
+				"RCPT TO:<" + tc.to + ">",
+			}
+			if !slices.Equal(msg.envelope, want) {
+				t.Errorf("envelope = %q, want %q", msg.envelope, want)
 			}
 		})
 	}
@@ -288,9 +293,13 @@ func TestSMTPMailer_SendQuotedMailboxes(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := <-got
-	want := "MAIL FROM:<" + m.From.Address + ">\nRCPT TO:<" + m.To[0].Address + ">\nRCPT TO:<" + m.To[1].Address + ">"
-	if envelope := strings.Join(msg.envelope, "\n"); envelope != want {
-		t.Errorf("envelope = %q, want %q", envelope, want)
+	want := []string{
+		"MAIL FROM:<" + m.From.Address + ">",
+		"RCPT TO:<" + m.To[0].Address + ">",
+		"RCPT TO:<" + m.To[1].Address + ">",
+	}
+	if !slices.Equal(msg.envelope, want) {
+		t.Errorf("envelope = %q, want %q", msg.envelope, want)
 	}
 	parsed, err := mail.ReadMessage(strings.NewReader(msg.data))
 	if err != nil {
@@ -317,9 +326,12 @@ func TestSMTPMailer_SendIPv6AddressLiterals(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := <-got
-	want := "MAIL FROM:<" + m.From.Address + ">\nRCPT TO:<" + m.To[0].Address + ">"
-	if envelope := strings.Join(msg.envelope, "\n"); envelope != want {
-		t.Errorf("envelope = %q, want %q", envelope, want)
+	want := []string{
+		"MAIL FROM:<" + m.From.Address + ">",
+		"RCPT TO:<" + m.To[0].Address + ">",
+	}
+	if !slices.Equal(msg.envelope, want) {
+		t.Errorf("envelope = %q, want %q", msg.envelope, want)
 	}
 	parsed, err := mail.ReadMessage(strings.NewReader(msg.data))
 	if err != nil {
