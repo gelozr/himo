@@ -33,10 +33,11 @@ func TestBroker_RoutesByType(t *testing.T) {
 		got = append(got, e.ID)
 		return nil
 	})
-	bus.Subscribe(func(context.Context, userCreated) error { return errors.New("boom") })
+	handlerErr := errors.New("boom")
+	bus.Subscribe(func(context.Context, userCreated) error { return handlerErr })
 
-	if err := b.Publish(ctx, userCreated{ID: "1"}); err == nil || err.Error() != "boom" {
-		t.Errorf("Publish error = %v, want boom", err)
+	if err := b.Publish(ctx, userCreated{ID: "1"}); !errors.Is(err, handlerErr) {
+		t.Errorf("Publish error = %v, want %v", err, handlerErr)
 	}
 	if want := []string{"1"}; !slices.Equal(got, want) {
 		t.Errorf("handler got %v, want %v", got, want)
