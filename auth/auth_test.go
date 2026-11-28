@@ -1018,32 +1018,32 @@ func TestUnsupportedMethods(t *testing.T) {
 	}
 
 	if err := a.SetDefault("TestUnsupportedMethods"); err != nil {
-		t.Errorf("unexpected error: %v", err)
+		t.Fatalf("unexpected error: %v", err)
 	}
 
 	ctx := context.Background()
 
-	if _, err := a.RegisterUser(ctx, &MockUser{}); err != nil && !errors.Is(err, auth.ErrRegisterUserNotSupported) {
+	if _, err := a.RegisterUser(ctx, &MockUser{}); !errors.Is(err, auth.ErrRegisterUserNotSupported) {
 		t.Errorf("RegisterUser() expected error = %v, got %v", auth.ErrRegisterUserNotSupported, err)
 	}
 
-	if _, err := a.Login(ctx, &MockUser{}); err != nil && !errors.Is(err, auth.ErrLoginNotSupported) {
+	if _, err := a.Login(ctx, &MockUser{}); !errors.Is(err, auth.ErrLoginNotSupported) {
 		t.Errorf("Login() expected error = %v, got %v", auth.ErrLoginNotSupported, err)
 	}
 
-	if err := a.Logout(ctx, "session"); err != nil && !errors.Is(err, auth.ErrLogoutNotSupported) {
+	if err := a.Logout(ctx, "session"); !errors.Is(err, auth.ErrLogoutNotSupported) {
 		t.Errorf("Logout() expected error = %v, got %v", auth.ErrLogoutNotSupported, err)
 	}
 
-	if _, err := a.IssueToken(ctx, &MockUser{}); err != nil && !errors.Is(err, auth.ErrIssueTokenNotSupported) {
+	if _, err := a.IssueToken(ctx, &MockUser{}); !errors.Is(err, auth.ErrIssueTokenNotSupported) {
 		t.Errorf("IssueToken() expected error = %v, got %v", auth.ErrIssueTokenNotSupported, err)
 	}
 
-	if _, err := a.RefreshToken(ctx, "refreshToken"); err != nil && !errors.Is(err, auth.ErrRefreshTokenNotSupported) {
+	if _, err := a.RefreshToken(ctx, "refreshToken"); !errors.Is(err, auth.ErrRefreshTokenNotSupported) {
 		t.Errorf("RefreshToken() expected error = %v, got %v", auth.ErrRefreshTokenNotSupported, err)
 	}
 
-	if err := a.RevokeToken(ctx, "token"); err != nil && !errors.Is(err, auth.ErrRevokeTokenNotSupported) {
+	if err := a.RevokeToken(ctx, "token"); !errors.Is(err, auth.ErrRevokeTokenNotSupported) {
 		t.Errorf("RevokeToken() expected error = %v, got %v", auth.ErrRevokeTokenNotSupported, err)
 	}
 }
