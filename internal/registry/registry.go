@@ -24,7 +24,7 @@ func New[K comparable, V any](notFound error) *Registry[K, V] {
 func (r *Registry[K, V]) Get(name K) (V, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	return r.get(name)
+	return r.getLocked(name)
 }
 
 // MustGet returns the entry for name and panics if there is none.
@@ -41,7 +41,7 @@ func (r *Registry[K, V]) Default() V {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	v, err := r.get(r.def)
+	v, err := r.getLocked(r.def)
 	if err != nil {
 		panic(err)
 	}
@@ -56,7 +56,7 @@ func (r *Registry[K, V]) Add(name K, v V) bool {
 	if _, ok := r.items[name]; ok {
 		return false
 	}
-	r.set(name, v)
+	r.setLocked(name, v)
 	return true
 }
 
@@ -64,7 +64,7 @@ func (r *Registry[K, V]) Add(name K, v V) bool {
 func (r *Registry[K, V]) Set(name K, v V) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.set(name, v)
+	r.setLocked(name, v)
 }
 
 // SetDefault makes name the default. The name must already be registered.
@@ -72,14 +72,14 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if _, err := r.get(name); err != nil {
+	if _, err := r.getLocked(name); err != nil {
 		return err
 	}
 	r.def = name
 	return nil
 }
 
-func (r *Registry[K, V]) get(name K) (V, error) {
+func (r *Registry[K, V]) getLocked(name K) (V, error) {
 	v, ok := r.items[name]
 	if !ok {
 		return v, fmt.Errorf("%w: %v", r.notFound, name)
@@ -87,7 +87,7 @@ func (r *Registry[K, V]) get(name K) (V, error) {
 	return v, nil
 }
 
-func (r *Registry[K, V]) set(name K, v V) {
+func (r *Registry[K, V]) setLocked(name K, v V) {
 	if len(r.items) == 0 {
 		r.def = name
 	}
