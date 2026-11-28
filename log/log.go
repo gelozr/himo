@@ -5,7 +5,6 @@ package log
 import (
 	"cmp"
 	"fmt"
-	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -49,12 +48,12 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 	}
 
 	var (
-		w       io.Writer
+		output  *os.File
 		closeFn func() error
 	)
 	switch strings.ToLower(cfg.LogOutput) {
 	case "stdout":
-		w, closeFn = os.Stdout, func() error { return nil }
+		output, closeFn = os.Stdout, func() error { return nil }
 	case "file":
 		if dir, _ := filepath.Split(cfg.LogPath); dir != "" {
 			if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -65,7 +64,7 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 		if err != nil {
 			return nil, nil, fmt.Errorf("open output file: %w", err)
 		}
-		w, closeFn = f, f.Close
+		output, closeFn = f, f.Close
 	default:
 		return nil, nil, fmt.Errorf("unknown log output %q", cfg.LogOutput)
 	}
@@ -73,9 +72,9 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 	opts := &slog.HandlerOptions{Level: level}
 	var handler slog.Handler
 	if format == "json" {
-		handler = slog.NewJSONHandler(w, opts)
+		handler = slog.NewJSONHandler(output, opts)
 	} else {
-		handler = slog.NewTextHandler(w, opts)
+		handler = slog.NewTextHandler(output, opts)
 	}
 	return slog.New(handler), closeFn, nil
 }
