@@ -144,17 +144,17 @@ func TestMailFrom(t *testing.T) {
 	}
 }
 
-func TestMailFromRejectsInvalidQuotedLocalPart(t *testing.T) {
-	t.Setenv("MAIL_FROM", "Welcome <\"tab\tinside\"@example.com>")
-	if _, err := mailFrom(); err == nil {
-		t.Fatal("accepted a tab in quoted local part")
-	}
-}
-
-func TestMailFromRejectsInvalidIPv6Literal(t *testing.T) {
-	t.Setenv("MAIL_FROM", `Welcome <noreply@[IPv6:192.0.2.1]>`)
-	if _, err := mailFrom(); err == nil {
-		t.Fatal("accepted an IPv4 address with an IPv6 tag")
+func TestMailFromRejectsInvalidAddress(t *testing.T) {
+	for _, tc := range []struct{ name, value string }{
+		{"tab in quoted local part", "Welcome <\"tab\tinside\"@example.com>"},
+		{"IPv4 address with IPv6 tag", `Welcome <noreply@[IPv6:192.0.2.1]>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("MAIL_FROM", tc.value)
+			if _, err := mailFrom(); err == nil {
+				t.Fatalf("mailFrom accepted %q", tc.value)
+			}
+		})
 	}
 }
 
