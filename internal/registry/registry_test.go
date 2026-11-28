@@ -39,6 +39,12 @@ func TestRegistry(t *testing.T) {
 	if _, err := r.Get("missing"); !errors.Is(err, errNotFound) {
 		t.Errorf("Get(missing) = %v, want errNotFound", err)
 	}
+}
+
+func TestRegistry_MustGetMissingPanics(t *testing.T) {
+	r := New[string, int](errNotFound)
+	r.Set("a", 1)
+
 	defer func() {
 		if recover() == nil {
 			t.Error("MustGet(missing) did not panic")
