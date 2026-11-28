@@ -338,6 +338,10 @@ func TestHash_WithDefaultHasher(t *testing.T) {
 		t.Fatalf("Hash() error = %v, want nil", err)
 	}
 
+	if _, err := bcrypt.Cost([]byte(hashed)); err != nil {
+		t.Fatalf("Hash() did not return a bcrypt hash: %v", err)
+	}
+
 	ok, err := hash.Check(password, hashed)
 	if err != nil {
 		t.Fatalf("Check() error = %v, want nil", err)
@@ -415,23 +419,36 @@ func TestHashAndCheck_WithSelectedBuiltinHasher(t *testing.T) {
 	}
 }
 
+func useFacadeMock(t *testing.T, hasher *mockHasher) {
+	t.Helper()
+
+	if err := hash.Extend("mock", hasher); err != nil {
+		t.Fatalf("Extend() error = %v, want nil", err)
+	}
+	if err := hash.SetDefault("mock"); err != nil {
+		t.Fatalf("SetDefault() error = %v, want nil", err)
+	}
+
+	t.Cleanup(func() {
+		if err := hash.SetDefault(hash.Bcrypt); err != nil {
+			t.Errorf("restore bcrypt default: %v", err)
+		}
+	})
+}
+
 func TestSetDefault(t *testing.T) {
 	tests := []struct {
 		name    string
 		method  hash.Method
 		wantErr error
 	}{
-		{name: "hasher found", method: hash.Method("mock")},
+		{name: "hasher found", method: hash.Bcrypt},
 		{name: "hasher not found", method: hash.Method("not found hasher"), wantErr: hash.ErrHasherNotFound},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if tt.name == "hasher found" {
-				if err := hash.Extend(tt.method, &mockHasher{}); err != nil {
-					t.Fatalf("SetDefault() error = %v, want nil", err)
-				}
-			}
+			useFacadeMock(t, &mockHasher{})
 
 			err := hash.SetDefault(tt.method)
 			if !errors.Is(err, tt.wantErr) {
@@ -455,13 +472,7 @@ func TestHash(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := hash.Extend("mock", tt.hasher); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
-			}
-
-			if err := hash.SetDefault("mock"); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
-			}
+			useFacadeMock(t, tt.hasher)
 
 			s, err := hash.Hash(password)
 			if (err != nil) != tt.hasher.shouldFailHash {
@@ -505,13 +516,7 @@ func TestCheck(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := hash.Extend("mock", tt.hasher); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
-			}
-
-			if err := hash.SetDefault("mock"); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
-			}
+			useFacadeMock(t, tt.hasher)
 
 			ok, err := hash.Check(tt.password, tt.hashed)
 			if (err != nil) != tt.hasher.shouldFailCheck {
