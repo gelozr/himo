@@ -118,7 +118,7 @@ func TestMemorySessionDriver_ZeroValue(t *testing.T) {
 	}
 }
 
-func TestMemorySessionDriver_RemovesExpiredSessions(t *testing.T) {
+func TestMemorySessionDriver_ValidateRemovesExpiredSession(t *testing.T) {
 	ctx := t.Context()
 	d := &MemorySessionDriver{
 		sessions: map[string]session{"stale": {uid: "u1", exp: time.Unix(0, 0)}},
@@ -130,9 +130,14 @@ func TestMemorySessionDriver_RemovesExpiredSessions(t *testing.T) {
 	if _, ok := d.sessions["stale"]; ok {
 		t.Error("expired session kept after Validate")
 	}
+}
 
-	d.sessions["abandoned"] = session{uid: "u2", exp: time.Unix(0, 0)}
-	if _, err := d.Login(ctx, &User{ID: "u3"}); err != nil {
+func TestMemorySessionDriver_LoginSweepsExpiredSessions(t *testing.T) {
+	d := &MemorySessionDriver{
+		sessions: map[string]session{"abandoned": {uid: "u2", exp: time.Unix(0, 0)}},
+	}
+
+	if _, err := d.Login(t.Context(), &User{ID: "u3"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := d.sessions["abandoned"]; ok {
