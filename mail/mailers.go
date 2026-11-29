@@ -189,7 +189,8 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 				return
 			}
 		}
-		message.WriteString(line + "\r\n")
+		message.WriteString(line)
+		message.WriteString("\r\n")
 	}
 	writeHeader("MIME-Version", "1.0")
 	writeHeader("Date", now.Format(time.RFC1123Z))
