@@ -50,7 +50,7 @@ func (c credentials) validate() error {
 		return errors.New("invalid email")
 	}
 	// bcrypt only uses the first 72 bytes and rejects longer input.
-	if len(c.Password) < 8 || len(c.Password) > 72 {
+	if size := len(c.Password); size < 8 || size > 72 {
 		return errors.New("password must be 8 to 72 bytes")
 	}
 	return nil
