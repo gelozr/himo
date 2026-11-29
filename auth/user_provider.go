@@ -98,8 +98,8 @@ func (p *MemoryUserProvider) GetByEmail(email string) (*User, error) {
 // Expects user of type *User and returns the stored copy; the argument is not modified.
 // An existing email returns ErrUserAlreadyExists.
 func (p *MemoryUserProvider) RegisterUser(_ context.Context, user any) (any, error) {
-	u, ok := user.(*User)
-	if !ok || u == nil {
+	u, _ := user.(*User)
+	if u == nil {
 		return nil, errors.New("invalid user type")
 	}
 
