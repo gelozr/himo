@@ -55,14 +55,9 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 	case "stdout":
 		output, closeFn = os.Stdout, func() error { return nil }
 	case "file":
-		if dir, _ := filepath.Split(cfg.LogPath); dir != "" {
-			if err := os.MkdirAll(dir, 0o750); err != nil {
-				return nil, nil, fmt.Errorf("create output dir: %w", err)
-			}
-		}
-		f, err := os.OpenFile(cfg.LogPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+		f, err := openLogFile(cfg.LogPath)
 		if err != nil {
-			return nil, nil, fmt.Errorf("open output file: %w", err)
+			return nil, nil, err
 		}
 		output, closeFn = f, f.Close
 	default:
@@ -77,4 +72,17 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 		handler = slog.NewTextHandler(output, opts)
 	}
 	return slog.New(handler), closeFn, nil
+}
+
+func openLogFile(path string) (*os.File, error) {
+	if dir, _ := filepath.Split(path); dir != "" {
+		if err := os.MkdirAll(dir, 0o750); err != nil {
+			return nil, fmt.Errorf("create output dir: %w", err)
+		}
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	if err != nil {
+		return nil, fmt.Errorf("open output file: %w", err)
+	}
+	return f, nil
 }
