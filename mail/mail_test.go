@@ -79,9 +79,9 @@ func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for l := range strings.SplitSeq(string(raw), "\r\n") {
-		if len(l) > 998 {
-			t.Fatalf("line of %d characters", len(l))
+	for line := range bytes.SplitSeq(raw, []byte("\r\n")) {
+		if len(line) > 998 {
+			t.Fatalf("line of %d characters", len(line))
 		}
 	}
 
@@ -124,7 +124,7 @@ func TestBuildMessage_FoldsLongASCIISubject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for line := range strings.SplitSeq(string(raw), "\r\n") {
+	for line := range bytes.SplitSeq(raw, []byte("\r\n")) {
 		if len(line) > 998 {
 			t.Fatalf("line has %d characters", len(line))
 		}
