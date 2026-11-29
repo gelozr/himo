@@ -55,11 +55,12 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 	case "stdout":
 		output, closeFn = os.Stdout, func() error { return nil }
 	case "file":
-		f, err := openLogFile(cfg.LogPath)
+		var err error
+		output, err = openLogFile(cfg.LogPath)
 		if err != nil {
 			return nil, nil, err
 		}
-		output, closeFn = f, f.Close
+		closeFn = output.Close
 	default:
 		return nil, nil, fmt.Errorf("unknown log output %q", cfg.LogOutput)
 	}
