@@ -43,7 +43,9 @@ func New(c ...Config) (*slog.Logger, func() error, error) {
 	}
 
 	format := strings.ToLower(cfg.LogFormat)
-	if format != "text" && format != "json" {
+	switch format {
+	case "text", "json":
+	default:
 		return nil, nil, fmt.Errorf("unknown log format %q", cfg.LogFormat)
 	}
 
