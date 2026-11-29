@@ -29,7 +29,8 @@ func testMessage() *Message {
 }
 
 func TestBuildMessage(t *testing.T) {
-	raw, err := buildMessage(testMessage(), time.Now())
+	m := testMessage()
+	raw, err := buildMessage(m, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,16 +41,16 @@ func TestBuildMessage(t *testing.T) {
 	}
 
 	subject, _ := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject"))
-	if subject != "Hello wörld" {
+	if subject != m.Subject {
 		t.Errorf("Subject = %q", subject)
 	}
-	if to, err := msg.Header.AddressList("To"); err != nil || to[0].Name != "Ünïcode Name" {
+	if to, err := msg.Header.AddressList("To"); err != nil || to[0].Name != m.To[0].Name {
 		t.Errorf("To = %v, %v", to, err)
 	}
 	if !strings.HasSuffix(msg.Header.Get("Message-ID"), "@example.com>") {
 		t.Errorf("Message-ID = %q", msg.Header.Get("Message-ID"))
 	}
-	if msg.Header.Get("X-Tag") != "welcome" {
+	if msg.Header.Get("X-Tag") != m.Headers["x-tag"] {
 		t.Errorf("custom header missing")
 	}
 
@@ -60,7 +61,7 @@ func TestBuildMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 	text, _ := io.ReadAll(part)
-	if string(text) != testMessage().Text {
+	if string(text) != m.Text {
 		t.Errorf("text body = %q", text)
 	}
 }
