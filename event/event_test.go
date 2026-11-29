@@ -70,26 +70,26 @@ func TestBroker_RegisterBusTypeCanPublish(t *testing.T) {
 	broker := NewBroker()
 	broker.RegisterBus(NewBus[string]())
 
-	var publishErr error
 	bus := NewBus[userCreated]()
-	done := make(chan struct{})
+	result := make(chan error, 1)
 	go func() {
+		var publishErr error
 		broker.RegisterBus(publisherWithTypeHook{
 			Publisher: bus,
 			beforeType: func() {
 				publishErr = broker.Publish(ctx, "ready")
 			},
 		})
-		close(done)
+		result <- publishErr
 	}()
 
 	select {
-	case <-done:
+	case err := <-result:
+		if err != nil {
+			t.Fatalf("Publish in Publisher.Type returned %v", err)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("RegisterBus blocked when Publisher.Type called Publish")
-	}
-	if publishErr != nil {
-		t.Fatalf("Publish in Publisher.Type returned %v", publishErr)
 	}
 	if err := broker.Publish(ctx, userCreated{}); err != nil {
 		t.Errorf("Publish after registration returned %v", err)
