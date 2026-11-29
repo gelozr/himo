@@ -103,7 +103,7 @@ func TestManager_MustHasher(t *testing.T) {
 
 			hasher := h.MustHasher(tt.method)
 			if _, ok := hasher.(hash.BcryptHasher); !ok {
-				t.Errorf("expected hash.BcryptHasher, got %t", hasher)
+				t.Errorf("expected hash.BcryptHasher, got %T", hasher)
 			}
 		})
 	}
@@ -365,7 +365,7 @@ func TestMustHasher(t *testing.T) {
 
 			hasher := hash.MustHasher(tt.method)
 			if _, ok := hasher.(hash.BcryptHasher); !ok {
-				t.Errorf("expected hash.BcryptHasher, got %t", hasher)
+				t.Errorf("expected hash.BcryptHasher, got %T", hasher)
 			}
 		})
 	}
