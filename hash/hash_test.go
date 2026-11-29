@@ -181,12 +181,10 @@ func TestManager_Hasher(t *testing.T) {
 
 func TestManager_HashCheckSelectedBuiltinHasher(t *testing.T) {
 	hasher := hash.New()
-	hashers := []hash.Method{hash.Bcrypt, hash.Argon2ID}
-	password := "123456"
 
-	for _, method := range hashers {
+	for _, method := range []hash.Method{hash.Bcrypt, hash.Argon2ID} {
 		t.Run(string(method), func(t *testing.T) {
-			assertRoundTrip(t, hasher.MustHasher(method), password)
+			assertRoundTrip(t, hasher.MustHasher(method), "123456")
 		})
 	}
 }
@@ -399,12 +397,9 @@ func TestLookupHasher(t *testing.T) {
 }
 
 func TestHashAndCheck_WithSelectedBuiltinHasher(t *testing.T) {
-	hashers := []hash.Method{hash.Bcrypt, hash.Argon2ID}
-	password := "123456"
-
-	for _, method := range hashers {
+	for _, method := range []hash.Method{hash.Bcrypt, hash.Argon2ID} {
 		t.Run(string(method), func(t *testing.T) {
-			assertRoundTrip(t, hash.MustHasher(method), password)
+			assertRoundTrip(t, hash.MustHasher(method), "123456")
 		})
 	}
 }
