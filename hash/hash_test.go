@@ -77,10 +77,7 @@ func (m *mockHasher) Check(password, hash string) (bool, error) {
 }
 
 func TestManager_HashCheckWithDefaultHasher(t *testing.T) {
-	hasher := hash.New()
-	password := "123456"
-
-	assertRoundTrip(t, hasher, password)
+	assertRoundTrip(t, hash.New(), "123456")
 }
 
 func TestManager_MustHasher(t *testing.T) {
