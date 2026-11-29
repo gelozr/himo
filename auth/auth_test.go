@@ -2,6 +2,7 @@ package auth_test
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"testing"
 
@@ -276,7 +277,7 @@ func Test_SetDefault(t *testing.T) {
 	testSetDefault(t, auth.SetDefault)
 }
 
-func testRegisterHandler(t *testing.T, fn func(auth.HandlerOption, string) error) {
+func testRegisterHandler(t *testing.T, registerHandler func(string, auth.AnyHandler) error) {
 	tests := []struct {
 		name    string
 		handler string
@@ -284,19 +285,19 @@ func testRegisterHandler(t *testing.T, fn func(auth.HandlerOption, string) error
 	}{
 		{
 			name:    "handler already registered",
-			handler: "test",
+			handler: "default",
 			wantErr: auth.ErrHandlerAlreadyRegistered,
 		},
 		{
 			name:    "handler new",
-			handler: "new",
+			handler: "register-handler-" + rand.Text(),
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := fn(auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}, tt.handler)
+			err := registerHandler(tt.handler, &MockHandler{})
 
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("RegisterHandler() error = %v, want %v", err, tt.wantErr)
@@ -307,14 +308,7 @@ func testRegisterHandler(t *testing.T, fn func(auth.HandlerOption, string) error
 
 func TestManager_RegisterHandler(t *testing.T) {
 	t.Parallel()
-	testRegisterHandler(t, func(opt auth.HandlerOption, handler string) error {
-		a := auth.New()
-		if err := a.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-
-		return a.RegisterHandler(handler, &MockHandler{})
-	})
+	testRegisterHandler(t, auth.New().RegisterHandler)
 }
 
 func TestManager_RegisterHandlerRejectsNil(t *testing.T) {
@@ -331,13 +325,7 @@ func TestManager_RegisterHandlerRejectsNil(t *testing.T) {
 
 func Test_RegisterHandler(t *testing.T) {
 	t.Parallel()
-	testRegisterHandler(t, func(opt auth.HandlerOption, handler string) error {
-		if err := auth.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-
-		return auth.RegisterHandler(handler, &MockHandler{})
-	})
+	testRegisterHandler(t, auth.RegisterHandler)
 }
 
 func testMustHandler(t *testing.T, mustHandler func(string) auth.AnyHandler) {
