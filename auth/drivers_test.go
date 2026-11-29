@@ -102,23 +102,23 @@ func TestMemorySessionDriver_RejectsNilUser(t *testing.T) {
 }
 
 func TestMemorySessionDriver_ZeroValue(t *testing.T) {
+	const userID = "u1"
 	var d MemorySessionDriver
 	ctx := t.Context()
-	user := &User{ID: "u1"}
 
-	id, err := d.Login(ctx, user)
-	if err != nil || id == "" {
-		t.Fatalf("Login = %q, %v; want a session ID and no error", id, err)
+	sessionID, err := d.Login(ctx, &User{ID: userID})
+	if err != nil || sessionID == "" {
+		t.Fatalf("Login = %q, %v; want a session ID and no error", sessionID, err)
 	}
-	verified, err := d.Validate(ctx, id)
+	verified, err := d.Validate(ctx, sessionID)
 	verifiedUser, ok := verified.User.(*User)
-	if err != nil || !ok || verifiedUser == nil || verifiedUser.ID != user.ID {
-		t.Fatalf("Validate = %v, %v; want user %q", verified, err, user.ID)
+	if err != nil || !ok || verifiedUser == nil || verifiedUser.ID != userID {
+		t.Fatalf("Validate = %v, %v; want user %q", verified, err, userID)
 	}
-	if err := d.Logout(ctx, id); err != nil {
+	if err := d.Logout(ctx, sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.Validate(ctx, id); !errors.Is(err, ErrSessionNotFound) {
+	if _, err := d.Validate(ctx, sessionID); !errors.Is(err, ErrSessionNotFound) {
 		t.Errorf("Validate after Logout = %v; want ErrSessionNotFound", err)
 	}
 }
