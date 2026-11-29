@@ -92,17 +92,13 @@ func TestManager_MustHasher(t *testing.T) {
 		panics bool
 	}{
 		{name: "hasher found", method: hash.Bcrypt},
-		{name: "panic on nil", method: "not found hasher", panics: true},
+		{name: "missing hasher", method: "not found hasher", panics: true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.panics {
-				defer func() {
-					if r := recover(); r == nil {
-						t.Errorf("MustHasher did not panic on nil hasher")
-					}
-				}()
+				defer assertMissingHasherPanic(t)
 			}
 
 			hasher := h.MustHasher(tt.method)
@@ -130,14 +126,18 @@ func TestManager_ZeroValueMissingHasher(t *testing.T) {
 
 func TestManager_ZeroValueMustHasher(t *testing.T) {
 	var manager hash.Manager
-	defer func() {
-		recovered := recover()
-		err, ok := recovered.(error)
-		if !ok || !errors.Is(err, hash.ErrHasherNotFound) {
-			t.Errorf("MustHasher() panic = %v, want ErrHasherNotFound", recovered)
-		}
-	}()
+	defer assertMissingHasherPanic(t)
 	manager.MustHasher(hash.Bcrypt)
+}
+
+func assertMissingHasherPanic(t *testing.T) {
+	t.Helper()
+
+	recovered := recover()
+	err, ok := recovered.(error)
+	if !ok || !errors.Is(err, hash.ErrHasherNotFound) {
+		t.Errorf("MustHasher() panic = %v, want ErrHasherNotFound", recovered)
+	}
 }
 
 func TestManager_ZeroValueHash(t *testing.T) {
@@ -354,17 +354,13 @@ func TestMustHasher(t *testing.T) {
 		panics bool
 	}{
 		{name: "hasher found", method: hash.Bcrypt},
-		{name: "panic on nil", method: "not found hasher", panics: true},
+		{name: "missing hasher", method: "not found hasher", panics: true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.panics {
-				defer func() {
-					if r := recover(); r == nil {
-						t.Errorf("MustHasher did not panic on nil hasher")
-					}
-				}()
+				defer assertMissingHasherPanic(t)
 			}
 
 			hasher := hash.MustHasher(tt.method)
