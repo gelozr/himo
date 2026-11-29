@@ -373,13 +373,13 @@ func Test_MustHandler(t *testing.T) {
 	testMustHandler(t, auth.MustHandler)
 }
 
-func testLookupHandler(t *testing.T, lookupHandler func(string) (auth.AnyHandler, error)) {
+func testLookupHandler(t *testing.T, handlerName string, lookupHandler func(string) (auth.AnyHandler, error)) {
 	tests := []struct {
 		name    string
 		handler string
 		wantErr error
 	}{
-		{name: "valid", handler: "lookup"},
+		{name: "valid", handler: handlerName},
 		{name: "error on not found", handler: "not found", wantErr: auth.ErrHandlerNotFound},
 	}
 
@@ -401,12 +401,13 @@ func testLookupHandler(t *testing.T, lookupHandler func(string) (auth.AnyHandler
 
 func TestManager_LookupHandler(t *testing.T) {
 	t.Parallel()
+	const handlerName = "lookup"
 	a := auth.New()
-	if err := a.RegisterHandler("lookup", &MockHandler{}); err != nil {
+	if err := a.RegisterHandler(handlerName, &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	testLookupHandler(t, a.LookupHandler)
+	testLookupHandler(t, handlerName, a.LookupHandler)
 }
 
 func TestZeroValueManagerMissingHandler(t *testing.T) {
@@ -440,11 +441,12 @@ func TestZeroValueManagerMissingHandler(t *testing.T) {
 
 func Test_LookupHandler(t *testing.T) {
 	t.Parallel()
-	if err := auth.RegisterHandler("lookup", &MockHandler{}); err != nil {
+	handlerName := "lookup-handler-" + rand.Text()
+	if err := auth.RegisterHandler(handlerName, &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	testLookupHandler(t, auth.LookupHandler)
+	testLookupHandler(t, handlerName, auth.LookupHandler)
 }
 
 func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context, *MockUser) (any, error)) {
