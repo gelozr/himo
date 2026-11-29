@@ -402,7 +402,7 @@ func testLookupHandler(t *testing.T, lookupHandler func(string) (auth.AnyHandler
 func TestManager_LookupHandler(t *testing.T) {
 	t.Parallel()
 	a := auth.New()
-	if err := a.Extend("lookup", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+	if err := a.RegisterHandler("lookup", &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -440,7 +440,7 @@ func TestZeroValueManagerMissingHandler(t *testing.T) {
 
 func Test_LookupHandler(t *testing.T) {
 	t.Parallel()
-	if err := auth.Extend("lookup", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+	if err := auth.RegisterHandler("lookup", &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
