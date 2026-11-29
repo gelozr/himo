@@ -54,6 +54,14 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 		}
 		return data
 	}
+	readToken := func(body []byte) string {
+		t.Helper()
+		var response struct{ Token string }
+		if err := json.Unmarshal(body, &response); err != nil {
+			t.Fatal(err)
+		}
+		return response.Token
+	}
 
 	account := `{"email":"a@example.com","password":"correct horse"}`
 	do("POST", "/register", "", account+" {}", http.StatusBadRequest)
@@ -74,22 +82,17 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	do("POST", "/login", "", quotedAccount, http.StatusOK)
 	do("POST", "/login", "", `{"email":"a@example.com","password":"wrong password"}`, http.StatusUnauthorized)
 
-	var login, refreshed struct{ Token string }
-	if err := json.Unmarshal(do("POST", "/login", "", account, http.StatusOK), &login); err != nil {
-		t.Fatal(err)
-	}
+	loginToken := readToken(do("POST", "/login", "", account, http.StatusOK))
 
 	do("GET", "/me", "", "", http.StatusUnauthorized)
-	do("GET", "/me", login.Token, "", http.StatusOK)
+	do("GET", "/me", loginToken, "", http.StatusOK)
 
-	if err := json.Unmarshal(do("POST", "/refresh", login.Token, "", http.StatusOK), &refreshed); err != nil {
-		t.Fatal(err)
-	}
-	do("GET", "/me", login.Token, "", http.StatusUnauthorized) // refresh revokes the old token
-	do("GET", "/me", refreshed.Token, "", http.StatusOK)
+	refreshedToken := readToken(do("POST", "/refresh", loginToken, "", http.StatusOK))
+	do("GET", "/me", loginToken, "", http.StatusUnauthorized) // refresh revokes the old token
+	do("GET", "/me", refreshedToken, "", http.StatusOK)
 
-	do("POST", "/logout", refreshed.Token, "", http.StatusNoContent)
-	do("GET", "/me", refreshed.Token, "", http.StatusUnauthorized)
+	do("POST", "/logout", refreshedToken, "", http.StatusNoContent)
+	do("GET", "/me", refreshedToken, "", http.StatusUnauthorized)
 }
 
 func TestBearerTokenAllowsMultipleSpaces(t *testing.T) {
