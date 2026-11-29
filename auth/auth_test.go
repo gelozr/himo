@@ -448,6 +448,7 @@ func Test_LookupHandler(t *testing.T) {
 }
 
 func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context, *MockUser) (any, error)) {
+	registeredUser := &MockUser{ID: "registered"}
 	tests := []struct {
 		name         string
 		userProvider auth.UserProvider[any, any]
@@ -465,8 +466,7 @@ func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context,
 		},
 		{
 			name:         "success",
-			userProvider: &MockUserProviderWithRegister{},
-			wantErr:      false,
+			userProvider: &MockUserProviderWithRegister{MockUserProvider: MockUserProvider{user: registeredUser}},
 		},
 	}
 
@@ -488,8 +488,8 @@ func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context,
 				t.Errorf("RegisterUser() expected error = %v, got %v", auth.ErrRegisterUserNotSupported, err)
 			}
 
-			if err == nil && usr == nil {
-				t.Errorf("RegisterUser() expected non-nil")
+			if err == nil && usr != registeredUser {
+				t.Errorf("RegisterUser() = %v, want %v", usr, registeredUser)
 			}
 		})
 	}
