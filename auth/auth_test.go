@@ -227,7 +227,7 @@ func Test_Extend(t *testing.T) {
 	})
 }
 
-func testSetDefault(t *testing.T, fn func(auth.HandlerOption, string) error) {
+func testSetDefault(t *testing.T, setDefault func(string) error) {
 	tests := []struct {
 		name    string
 		handler string
@@ -248,7 +248,7 @@ func testSetDefault(t *testing.T, fn func(auth.HandlerOption, string) error) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := fn(auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}, tt.handler)
+			err := setDefault(tt.handler)
 
 			if (err != nil) != tt.wantErr {
 				t.Errorf("SetDefault() expected error = %v, got %v", tt.wantErr, err)
@@ -259,25 +259,21 @@ func testSetDefault(t *testing.T, fn func(auth.HandlerOption, string) error) {
 
 func TestManager_SetDefault(t *testing.T) {
 	t.Parallel()
-	testSetDefault(t, func(opt auth.HandlerOption, handler string) error {
-		a := auth.New()
-		if err := a.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+	a := auth.New()
+	if err := a.Extend("test", auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-		return a.SetDefault(handler)
-	})
+	testSetDefault(t, a.SetDefault)
 }
 
 func Test_SetDefault(t *testing.T) {
 	// Not parallel: changes the default handler of the package-level Manager.
-	testSetDefault(t, func(opt auth.HandlerOption, handler string) error {
-		if err := auth.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+	if err := auth.Extend("test", auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-		return auth.SetDefault(handler)
-	})
+	testSetDefault(t, auth.SetDefault)
 }
 
 func testRegisterHandler(t *testing.T, fn func(auth.HandlerOption, string) error) {
