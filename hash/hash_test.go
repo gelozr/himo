@@ -240,7 +240,7 @@ func TestManager_Hash(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if err := hasher.Extend("mock", tt.hasher); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
+				t.Fatalf("Extend() error = %v, want nil", err)
 			}
 
 			if err := hasher.SetDefault("mock"); err != nil {
@@ -292,7 +292,7 @@ func TestManager_Check(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if err := hasher.Extend("mock", tt.hasher); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
+				t.Fatalf("Extend() error = %v, want nil", err)
 			}
 
 			if err := hasher.SetDefault("mock"); err != nil {
