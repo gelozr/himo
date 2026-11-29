@@ -68,11 +68,12 @@ func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 }
 
 func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
+	const userID = "u1"
 	ctx := context.Background()
 	key := []byte("test-key")
 	d := NewJWTDriver(key)
 
-	other, _, err := NewJWTDriver([]byte("other-key")).Sign("u1", time.Now())
+	other, _, err := NewJWTDriver([]byte("other-key")).Sign(userID, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +81,7 @@ func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
 		t.Errorf("wrong key: got %v, want ErrJWTInvalid", err)
 	}
 
-	c := Claims{UserID: "u1"}
+	c := Claims{UserID: userID}
 	c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(time.Hour))
 	hs512, err := jwt.NewWithClaims(jwt.SigningMethodHS512, c).SignedString(key)
 	if err != nil {
