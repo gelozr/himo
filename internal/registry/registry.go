@@ -29,23 +29,16 @@ func (r *Registry[K, V]) Get(name K) (V, error) {
 
 // MustGet returns the entry for name and panics if there is none.
 func (r *Registry[K, V]) MustGet(name K) V {
-	v, err := r.Get(name)
-	if err != nil {
-		panic(err)
-	}
-	return v
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.mustGetLocked(name)
 }
 
 // Default returns the default entry. It panics if the registry is empty.
 func (r *Registry[K, V]) Default() V {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-
-	v, err := r.getLocked(r.defaultName)
-	if err != nil {
-		panic(err)
-	}
-	return v
+	return r.mustGetLocked(r.defaultName)
 }
 
 // Add stores v under name unless the name is taken, and reports whether it did.
@@ -85,6 +78,14 @@ func (r *Registry[K, V]) getLocked(name K) (V, error) {
 		return v, fmt.Errorf("%w: %v", r.notFound, name)
 	}
 	return v, nil
+}
+
+func (r *Registry[K, V]) mustGetLocked(name K) V {
+	v, err := r.getLocked(name)
+	if err != nil {
+		panic(err)
+	}
+	return v
 }
 
 func (r *Registry[K, V]) setLocked(name K, v V) {
