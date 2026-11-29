@@ -9,6 +9,11 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+const (
+	testGuardEmail    = "a@example.com"
+	testGuardPassword = "secret"
+)
+
 type staticUsers map[string]string // email -> password; the email is also the user ID
 
 func (s staticUsers) FindByCredentials(_ context.Context, c PasswordCredentials) (string, error) {
@@ -23,18 +28,18 @@ func (s staticUsers) FindByCredentials(_ context.Context, c PasswordCredentials)
 }
 
 func newTestGuard() *TokenGuard[PasswordCredentials, string, string] {
-	return NewTokenGuard(staticUsers{"a@example.com": "secret"}, NewJWTTokens(NewJWTDriver([]byte("test-key"))))
+	return NewTokenGuard(staticUsers{testGuardEmail: testGuardPassword}, NewJWTTokens(NewJWTDriver([]byte("test-key"))))
 }
 
 func TestTokenGuard_LoginRefreshVerify(t *testing.T) {
 	ctx := context.Background()
 	g := newTestGuard()
 
-	tok, err := g.Login(ctx, PasswordCredentials{Email: "a@example.com", Password: "secret"})
+	tok, err := g.Login(ctx, PasswordCredentials{Email: testGuardEmail, Password: testGuardPassword})
 	if err != nil {
 		t.Fatalf("Login: %v", err)
 	}
-	if id, err := g.Verify(ctx, tok); err != nil || id != "a@example.com" {
+	if id, err := g.Verify(ctx, tok); err != nil || id != testGuardEmail {
 		t.Fatalf("Verify = %q, %v", id, err)
 	}
 
@@ -48,7 +53,7 @@ func TestTokenGuard_LoginRefreshVerify(t *testing.T) {
 	if _, err := g.Verify(ctx, tok); !errors.Is(err, ErrInvalidToken) {
 		t.Errorf("old token after refresh: got %v, want ErrInvalidToken", err)
 	}
-	if id, err := g.Verify(ctx, newTok); err != nil || id != "a@example.com" {
+	if id, err := g.Verify(ctx, newTok); err != nil || id != testGuardEmail {
 		t.Errorf("Verify new token = %q, %v", id, err)
 	}
 }
@@ -57,7 +62,10 @@ func TestTokenGuard_Errors(t *testing.T) {
 	ctx := context.Background()
 	g := newTestGuard()
 
-	for _, c := range []PasswordCredentials{{Email: "a@example.com", Password: "wrong"}, {Email: "b@example.com", Password: "secret"}} {
+	for _, c := range []PasswordCredentials{
+		{Email: testGuardEmail, Password: "wrong"},
+		{Email: "b@example.com", Password: testGuardPassword},
+	} {
 		if _, err := g.Login(ctx, c); !errors.Is(err, ErrInvalidCredentials) {
 			t.Errorf("Login(%s): got %v, want ErrInvalidCredentials", c.Email, err)
 		}
