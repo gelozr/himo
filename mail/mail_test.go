@@ -79,11 +79,7 @@ func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for line := range bytes.SplitSeq(raw, []byte("\r\n")) {
-		if len(line) > 998 {
-			t.Fatalf("line of %d characters", len(line))
-		}
-	}
+	assertLineLengths(t, raw)
 
 	msg, err := mail.ReadMessage(bytes.NewReader(raw))
 	if err != nil {
@@ -124,15 +120,20 @@ func TestBuildMessage_FoldsLongASCIISubject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for line := range bytes.SplitSeq(raw, []byte("\r\n")) {
-		if len(line) > 998 {
-			t.Fatalf("line has %d characters", len(line))
-		}
-	}
+	assertLineLengths(t, raw)
 	_, afterSubject, _ := strings.Cut(string(raw), "\r\nSubject: ")
 	subject, _, _ := strings.Cut(afterSubject, "\r\nFrom: ")
 	if strings.ReplaceAll(subject, "\r\n", "") != m.Subject {
 		t.Fatal("unfolded subject differs from the original")
+	}
+}
+
+func assertLineLengths(t *testing.T, raw []byte) {
+	t.Helper()
+	for line := range bytes.SplitSeq(raw, []byte("\r\n")) {
+		if len(line) > 998 {
+			t.Fatalf("line has %d bytes, want at most 998", len(line))
+		}
 	}
 }
 
