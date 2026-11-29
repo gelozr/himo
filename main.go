@@ -333,9 +333,9 @@ func serverError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, er
 
 // bearerToken reads a case-insensitive Bearer scheme followed by one or more spaces (RFC 6750).
 func bearerToken(r *http.Request) (string, bool) {
-	scheme, token, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+	scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 	token = strings.TrimLeft(token, " ")
-	if !ok || !strings.EqualFold(scheme, "Bearer") || token == "" {
+	if !strings.EqualFold(scheme, "Bearer") || token == "" {
 		return "", false
 	}
 	return token, true
