@@ -302,8 +302,10 @@ func mailFrom() (mail.Address, error) {
 	return mail.Address{Name: cmp.Or(parsed.Name, "himo"), Address: parsed.Address}, nil
 }
 
+const maxJSONBodyBytes = 1 << 20
+
 func decode(w http.ResponseWriter, r *http.Request, v any) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 	decoder := json.NewDecoder(r.Body)
 	err := decoder.Decode(v)
 	if err == nil {
