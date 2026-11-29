@@ -24,11 +24,6 @@ func TestRegistry(t *testing.T) {
 		t.Errorf("Default = %d, want the first entry added", got)
 	}
 
-	r.Set("a", 11)
-	if got := r.MustGet("a"); got != 11 {
-		t.Errorf("after Set, a = %d", got)
-	}
-
 	if err := r.SetDefault("missing"); !errors.Is(err, errNotFound) {
 		t.Errorf("SetDefault(missing) = %v, want errNotFound", err)
 	}
@@ -41,6 +36,15 @@ func TestRegistry(t *testing.T) {
 
 	if _, err := r.Get("missing"); !errors.Is(err, errNotFound) {
 		t.Errorf("Get(missing) = %v, want errNotFound", err)
+	}
+}
+
+func TestRegistry_SetReplacesEntry(t *testing.T) {
+	r := New[string, int](errNotFound)
+	r.Set("a", 1)
+	r.Set("a", 11)
+	if got := r.MustGet("a"); got != 11 {
+		t.Errorf("MustGet(a) after Set = %d, want 11", got)
 	}
 }
 
