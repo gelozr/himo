@@ -335,7 +335,8 @@ func foldSubject(line string) string {
 	// Subject whitespace can be folded before text, but its trailing spaces cannot.
 	content := strings.TrimRight(line, " \t")
 	trailing := line[len(content):]
-	for len(content)+len(trailing) > maxHeaderLineLength {
+	maxContentLength := maxHeaderLineLength - len(trailing)
+	for len(content) > maxContentLength {
 		cut := strings.LastIndexAny(content[:min(len(content), maxHeaderLineLength+1)], " \t")
 		cut = len(strings.TrimRight(content[:cut+1], " \t"))
 		if cut == 0 {
