@@ -549,17 +549,8 @@ func testAuthenticate(t *testing.T, fn func(auth.HandlerOption, context.Context,
 			}
 
 			if err == nil {
-				if u == nil {
-					t.Fatalf("Authenticate() expected non-nil")
-				}
-
-				usr, ok := u.(*MockUser)
-				if !ok {
-					t.Fatalf("Authenticate() expected mock user")
-				}
-
-				if usr == nil {
-					t.Errorf("Authenticate() expected non-nil")
+				if user, ok := u.(*MockUser); !ok || user == nil {
+					t.Errorf("Authenticate() = %v (%T), want a non-nil *MockUser", u, u)
 				}
 			}
 		})
