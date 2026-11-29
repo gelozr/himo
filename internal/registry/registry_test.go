@@ -11,8 +11,11 @@ var errNotFound = errors.New("not found")
 func TestRegistry(t *testing.T) {
 	r := New[string, int](errNotFound)
 
-	if !r.Add("a", 1) || !r.Add("b", 2) {
-		t.Fatal("Add of new names failed")
+	if !r.Add("a", 1) {
+		t.Fatal("Add(a) failed")
+	}
+	if !r.Add("b", 2) {
+		t.Fatal("Add(b) failed")
 	}
 	if r.Add("a", 10) {
 		t.Error("Add replaced an existing entry")
