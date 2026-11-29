@@ -51,7 +51,7 @@ func Valid(address string) bool {
 
 // ParseAddress preserves SMTP mailbox syntax when parsing an optional display name.
 func ParseAddress(value string) (*mail.Address, error) {
-	parsed, err := parseAddress(value)
+	parsed, err := parseAddressWithQuotedLocal(value)
 	if err == nil {
 		return parsed, nil
 	}
@@ -59,7 +59,7 @@ func ParseAddress(value string) (*mail.Address, error) {
 		start, end := span[0], span[1]
 		literal := value[start:end]
 		untagged := "@[" + literal[len("@[IPv6:"):]
-		candidate, parseErr := parseAddress(value[:start] + untagged + value[end:])
+		candidate, parseErr := parseAddressWithQuotedLocal(value[:start] + untagged + value[end:])
 		if parseErr != nil {
 			continue
 		}
@@ -75,7 +75,7 @@ func ParseAddress(value string) (*mail.Address, error) {
 	return nil, err
 }
 
-func parseAddress(value string) (*mail.Address, error) {
+func parseAddressWithQuotedLocal(value string) (*mail.Address, error) {
 	parsed, err := mail.ParseAddress(value)
 	probe := "quoted-local@"
 	if parsed != nil && strings.HasPrefix(parsed.Address, probe) {
