@@ -31,8 +31,8 @@ const sessionTTL = time.Hour
 
 // session holds in-memory session data.
 type session struct {
-	uid string
-	exp time.Time
+	userID    string
+	expiresAt time.Time
 }
 
 // MemorySessionDriver is an in-memory implementation of SessionDriver.
@@ -67,13 +67,13 @@ func (m *MemorySessionDriver) Validate(_ context.Context, proof any) (Verified[a
 		return Verified[any]{}, ErrSessionNotFound
 	}
 
-	if time.Now().After(sess.exp) {
+	if time.Now().After(sess.expiresAt) {
 		delete(m.sessions, sessionID)
 		return Verified[any]{}, ErrSessionExpired
 	}
 
 	return Verified[any]{
-		User: &User{ID: sess.uid},
+		User: &User{ID: sess.userID},
 	}, nil
 }
 
@@ -91,7 +91,7 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 
 	if now.Sub(m.lastSweep) > sweepInterval {
 		maps.DeleteFunc(m.sessions, func(_ string, s session) bool {
-			return now.After(s.exp)
+			return now.After(s.expiresAt)
 		})
 		m.lastSweep = now
 	}
@@ -100,7 +100,7 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 		m.sessions = make(map[string]session)
 	}
 	sessID := uuid.NewString()
-	m.sessions[sessID] = session{uid: usr.ID, exp: now.Add(sessionTTL)}
+	m.sessions[sessID] = session{userID: usr.ID, expiresAt: now.Add(sessionTTL)}
 
 	return sessID, nil
 }
