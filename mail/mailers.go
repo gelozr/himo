@@ -312,7 +312,7 @@ func checkAddress(a Address) error {
 }
 
 func addressDomain(address string) string {
-	return address[strings.LastIndex(address, "@")+1:]
+	return address[strings.LastIndexByte(address, '@')+1:]
 }
 
 func formatAddress(a Address) string {
