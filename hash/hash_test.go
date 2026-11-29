@@ -33,10 +33,7 @@ func assertRoundTrip(t *testing.T, hasher hash.Hasher, password string) {
 }
 
 func TestBcryptHasher_RoundTrip(t *testing.T) {
-	hasher := hash.BcryptHasher{}
-	password := "123456"
-
-	assertRoundTrip(t, hasher, password)
+	assertRoundTrip(t, hash.BcryptHasher{}, "123456")
 }
 
 func TestBcryptHasher_HashPreservesPasswordTooLongError(t *testing.T) {
@@ -47,10 +44,7 @@ func TestBcryptHasher_HashPreservesPasswordTooLongError(t *testing.T) {
 }
 
 func TestArgon2IDHasher_RoundTrip(t *testing.T) {
-	hasher := hash.Argon2IDHasher{}
-	password := "123456"
-
-	assertRoundTrip(t, hasher, password)
+	assertRoundTrip(t, hash.Argon2IDHasher{}, "123456")
 }
 
 type mockHasher struct {
