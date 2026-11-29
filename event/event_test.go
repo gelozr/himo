@@ -96,7 +96,7 @@ func TestBroker_RegisterBusTypeCanPublish(t *testing.T) {
 	}
 }
 
-func TestBus_InterfaceTypeDoesNotPanic(t *testing.T) {
+func TestBus_TypeReturnsInterfaceType(t *testing.T) {
 	if got, want := NewBus[namer]().Type(), reflect.TypeFor[namer](); got != want {
 		t.Errorf("Type() = %v, want %v", got, want)
 	}
