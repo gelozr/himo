@@ -130,8 +130,8 @@ func TestMemorySessionDriver_ValidateRemovesExpiredSession(t *testing.T) {
 	if _, err := d.Validate(ctx, "stale"); !errors.Is(err, ErrSessionExpired) {
 		t.Fatalf("got %v, want ErrSessionExpired", err)
 	}
-	if _, ok := d.sessions["stale"]; ok {
-		t.Error("expired session kept after Validate")
+	if _, err := d.Validate(ctx, "stale"); !errors.Is(err, ErrSessionNotFound) {
+		t.Errorf("Validate after expiration = %v; want ErrSessionNotFound", err)
 	}
 }
 
