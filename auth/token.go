@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"sync"
 	"time"
 
@@ -203,11 +204,9 @@ func (d *JWTDriver) revoke(c Claims) bool {
 
 	// shortcut: in-memory and per process, so revocations aren't shared between instances; use a shared store for that.
 	if now.Sub(d.lastSweep) > sweepInterval {
-		for id, exp := range d.revoked {
-			if now.After(exp) {
-				delete(d.revoked, id)
-			}
-		}
+		maps.DeleteFunc(d.revoked, func(_ string, expiresAt time.Time) bool {
+			return now.After(expiresAt)
+		})
 		d.lastSweep = now
 	}
 
