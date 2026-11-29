@@ -105,8 +105,8 @@ func TestBearerTokenAllowsMultipleSpaces(t *testing.T) {
 
 func TestDecodeRejectsOversizeBody(t *testing.T) {
 	for name, body := range map[string]string{
-		"JSON value":          `{"email":"` + strings.Repeat("a", 1<<20) + `"}`,
-		"trailing whitespace": `{}` + strings.Repeat(" ", 1<<20),
+		"JSON value":          `{"email":"` + strings.Repeat("a", maxJSONBodyBytes) + `"}`,
+		"trailing whitespace": `{}` + strings.Repeat(" ", maxJSONBodyBytes),
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, "/register", strings.NewReader(body))
