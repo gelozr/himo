@@ -140,9 +140,12 @@ func TestBus_ZeroValueRunsAsyncHandlers(t *testing.T) {
 func TestBus_AsyncSurvivesCancelledContext(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		bus := NewBus[userCreated]()
-		done := make(chan error, 1)
+		var handlerRan bool
 		bus.SubscribeAsync(func(ctx context.Context, _ userCreated) error {
-			done <- ctx.Err()
+			if err := ctx.Err(); err != nil {
+				t.Errorf("async handler saw ctx error %v", err)
+			}
+			handlerRan = true
 			return nil
 		})
 
@@ -153,12 +156,7 @@ func TestBus_AsyncSurvivesCancelledContext(t *testing.T) {
 		}
 		synctest.Wait()
 
-		select {
-		case err := <-done:
-			if err != nil {
-				t.Errorf("async handler saw ctx error %v", err)
-			}
-		default:
+		if !handlerRan {
 			t.Fatal("async handler did not run")
 		}
 	})
