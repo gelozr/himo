@@ -390,20 +390,20 @@ func Test_MustHandler(t *testing.T) {
 	})
 }
 
-func testLookupHandler(t *testing.T, fn func(auth.HandlerOption, string) (auth.AnyHandler, error)) {
+func testLookupHandler(t *testing.T, lookupHandler func(string) (auth.AnyHandler, error)) {
 	tests := []struct {
 		name    string
 		handler string
 		wantErr error
 	}{
-		{name: "valid", handler: "test"},
+		{name: "valid", handler: "lookup"},
 		{name: "error on not found", handler: "not found", wantErr: auth.ErrHandlerNotFound},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			h, err := fn(auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}, tt.handler)
+			h, err := lookupHandler(tt.handler)
 
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("LookupHandler() error = %v, want %v", err, tt.wantErr)
@@ -418,14 +418,12 @@ func testLookupHandler(t *testing.T, fn func(auth.HandlerOption, string) (auth.A
 
 func TestManager_LookupHandler(t *testing.T) {
 	t.Parallel()
-	testLookupHandler(t, func(opt auth.HandlerOption, handler string) (auth.AnyHandler, error) {
-		a := auth.New()
-		if err := a.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+	a := auth.New()
+	if err := a.Extend("lookup", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-		return a.LookupHandler(handler)
-	})
+	testLookupHandler(t, a.LookupHandler)
 }
 
 func TestZeroValueManagerMissingHandler(t *testing.T) {
@@ -459,13 +457,11 @@ func TestZeroValueManagerMissingHandler(t *testing.T) {
 
 func Test_LookupHandler(t *testing.T) {
 	t.Parallel()
-	testLookupHandler(t, func(opt auth.HandlerOption, handler string) (auth.AnyHandler, error) {
-		if err := auth.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+	if err := auth.Extend("lookup", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-		return auth.LookupHandler(handler)
-	})
+	testLookupHandler(t, auth.LookupHandler)
 }
 
 func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context, *MockUser) (any, error)) {
