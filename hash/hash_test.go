@@ -10,6 +10,8 @@ import (
 )
 
 func assertRoundTrip(t *testing.T, hasher hash.Hasher, password string) {
+	t.Helper()
+
 	hashed, err := hasher.Hash(password)
 	if err != nil {
 		t.Fatalf("Hash() error = %v, want nil", err)
