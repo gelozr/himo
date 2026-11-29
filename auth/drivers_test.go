@@ -181,25 +181,27 @@ func TestMemoryUserProvider_ZeroValue(t *testing.T) {
 }
 
 func TestMemoryUserProvider_HashesPasswords(t *testing.T) {
-	ctx := context.Background()
+	const email = "a@example.com"
+	const password = "secret"
+	ctx := t.Context()
 	p := NewMemoryUserProvider()
 
-	in := &User{Email: "a@example.com", Password: "secret"}
+	in := &User{Email: email, Password: password}
 	out, err := p.RegisterUser(ctx, in)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if in.ID != "" || in.Password != "secret" {
+	if in.ID != "" || in.Password != password {
 		t.Errorf("RegisterUser modified its argument: %+v", in)
 	}
-	if out.(*User).Password == "secret" {
+	if out.(*User).Password == password {
 		t.Error("password stored in plain text")
 	}
 
-	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: "a@example.com", Password: "secret"}); err != nil {
+	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: email, Password: password}); err != nil {
 		t.Errorf("correct password: %v", err)
 	}
-	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: "a@example.com", Password: "wrong"}); !errors.Is(err, ErrIncorrectPassword) {
+	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: email, Password: "wrong"}); !errors.Is(err, ErrIncorrectPassword) {
 		t.Errorf("wrong password: got %v, want ErrIncorrectPassword", err)
 	}
 }
