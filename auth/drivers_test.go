@@ -137,15 +137,16 @@ func TestMemorySessionDriver_ValidateRemovesExpiredSession(t *testing.T) {
 }
 
 func TestMemorySessionDriver_LoginSweepsExpiredSessions(t *testing.T) {
+	ctx := t.Context()
 	d := &MemorySessionDriver{
 		sessions: map[string]session{"abandoned": {userID: "u2", expiresAt: time.Unix(0, 0)}},
 	}
 
-	if _, err := d.Login(t.Context(), &User{ID: "u3"}); err != nil {
+	if _, err := d.Login(ctx, &User{ID: "u3"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := d.sessions["abandoned"]; ok {
-		t.Error("expired session kept after Login sweep")
+	if _, err := d.Validate(ctx, "abandoned"); !errors.Is(err, ErrSessionNotFound) {
+		t.Errorf("Validate after Login sweep = %v; want ErrSessionNotFound", err)
 	}
 }
 
