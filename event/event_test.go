@@ -121,6 +121,7 @@ func TestBus_PublishNilInterface(t *testing.T) {
 }
 
 func TestBus_ZeroValueRunsAsyncHandlers(t *testing.T) {
+	const userID = "1"
 	var bus Bus[userCreated]
 	var got string
 	bus.SubscribeAsync(func(_ context.Context, e userCreated) error {
@@ -128,12 +129,12 @@ func TestBus_ZeroValueRunsAsyncHandlers(t *testing.T) {
 		return nil
 	})
 
-	if err := bus.Publish(t.Context(), userCreated{ID: "1"}); err != nil {
+	if err := bus.Publish(t.Context(), userCreated{ID: userID}); err != nil {
 		t.Fatal(err)
 	}
 	bus.Wait()
-	if got != "1" {
-		t.Errorf("async handler got ID %q, want %q", got, "1")
+	if got != userID {
+		t.Errorf("async handler got ID %q, want %q", got, userID)
 	}
 }
 
