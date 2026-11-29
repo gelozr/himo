@@ -10,14 +10,14 @@ import (
 // Registry maps names to entries. The first entry added becomes the default.
 type Registry[K comparable, V any] struct {
 	mu          sync.RWMutex
-	items       map[K]V
+	entries     map[K]V
 	defaultName K
 	notFound    error
 }
 
 // New creates an empty Registry. Lookups of missing names return notFound wrapped with the name.
 func New[K comparable, V any](notFound error) *Registry[K, V] {
-	return &Registry[K, V]{items: make(map[K]V), notFound: notFound}
+	return &Registry[K, V]{entries: make(map[K]V), notFound: notFound}
 }
 
 // Get returns the entry for name.
@@ -53,7 +53,7 @@ func (r *Registry[K, V]) Add(name K, v V) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if _, ok := r.items[name]; ok {
+	if _, ok := r.entries[name]; ok {
 		return false
 	}
 	r.setLocked(name, v)
@@ -80,7 +80,7 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 }
 
 func (r *Registry[K, V]) getLocked(name K) (V, error) {
-	v, ok := r.items[name]
+	v, ok := r.entries[name]
 	if !ok {
 		return v, fmt.Errorf("%w: %v", r.notFound, name)
 	}
@@ -88,8 +88,8 @@ func (r *Registry[K, V]) getLocked(name K) (V, error) {
 }
 
 func (r *Registry[K, V]) setLocked(name K, v V) {
-	if len(r.items) == 0 {
+	if len(r.entries) == 0 {
 		r.defaultName = name
 	}
-	r.items[name] = v
+	r.entries[name] = v
 }
