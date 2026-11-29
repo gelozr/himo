@@ -74,7 +74,7 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	do("POST", "/login", "", quotedAccount, http.StatusOK)
 	do("POST", "/login", "", `{"email":"a@example.com","password":"wrong password"}`, http.StatusUnauthorized)
 
-	var login struct{ Token string }
+	var login, refreshed struct{ Token string }
 	if err := json.Unmarshal(do("POST", "/login", "", account, http.StatusOK), &login); err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,6 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	do("GET", "/me", "", "", http.StatusUnauthorized)
 	do("GET", "/me", login.Token, "", http.StatusOK)
 
-	var refreshed struct{ Token string }
 	if err := json.Unmarshal(do("POST", "/refresh", login.Token, "", http.StatusOK), &refreshed); err != nil {
 		t.Fatal(err)
 	}
