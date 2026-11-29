@@ -31,10 +31,11 @@ func TestJWTDriver_IssueTokenRejectsNilUser(t *testing.T) {
 }
 
 func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
+	const userID = "u1"
 	ctx := context.Background()
 	d := NewJWTDriver([]byte("test-key"))
 
-	issued, err := d.IssueToken(ctx, &User{ID: "u1"})
+	issued, err := d.IssueToken(ctx, &User{ID: userID})
 	token, ok := issued.(string)
 	if err != nil || !ok {
 		t.Fatalf("IssueToken = %T, %v; want a string and no error", issued, err)
@@ -42,8 +43,8 @@ func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 
 	v, err := d.Validate(ctx, token)
 	user, ok := v.User.(*User)
-	if err != nil || !ok || user == nil || user.ID != "u1" {
-		t.Fatalf("Validate = %v, %v; want user %q and no error", v, err, "u1")
+	if err != nil || !ok || user == nil || user.ID != userID {
+		t.Fatalf("Validate = %v, %v; want user %q and no error", v, err, userID)
 	}
 
 	refreshed, err := d.RefreshToken(ctx, token)
