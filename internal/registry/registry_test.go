@@ -18,10 +18,10 @@ func TestRegistry(t *testing.T) {
 		t.Fatal("Add(b) failed")
 	}
 	if r.Add("a", 10) {
-		t.Error("Add replaced an existing entry")
+		t.Error("Add(a) succeeded twice")
 	}
 	if got := r.Default(); got != 1 {
-		t.Errorf("Default = %d, want the first entry added", got)
+		t.Errorf("Default after Add(a) and Add(b) = %d, want 1", got)
 	}
 
 	if err := r.SetDefault("missing"); !errors.Is(err, errNotFound) {
