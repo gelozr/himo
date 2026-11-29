@@ -67,11 +67,12 @@ func TestBuildMessage(t *testing.T) {
 }
 
 func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
+	const recipientCount = 40
 	m := testMessage()
 	m.Subject = strings.Repeat("привет ", 30)
-	m.To = nil
-	for i := range 40 {
-		m.To = append(m.To, Address{Address: fmt.Sprintf("recipient%02d@example.com", i)})
+	m.To = make([]Address, recipientCount)
+	for i := range m.To {
+		m.To[i].Address = fmt.Sprintf("recipient%02d@example.com", i)
 	}
 
 	raw, err := buildMessage(m, time.Now())
@@ -91,7 +92,7 @@ func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
 	if subject, _ := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject")); subject != m.Subject {
 		t.Errorf("Subject = %q", subject)
 	}
-	if to, err := msg.Header.AddressList("To"); err != nil || len(to) != 40 {
+	if to, err := msg.Header.AddressList("To"); err != nil || len(to) != recipientCount {
 		t.Errorf("To: %d addresses, %v", len(to), err)
 	}
 }
