@@ -70,11 +70,11 @@ func (p *MemoryUserProvider) FindByCredentials(_ context.Context, credentials an
 		return nil, fmt.Errorf("get user by email: %w", err)
 	}
 
-	ok, err = hash.Check(creds.Password, u.Password)
+	matches, err := hash.Check(creds.Password, u.Password)
 	if err != nil {
 		return nil, fmt.Errorf("check password: %w", err)
 	}
-	if !ok {
+	if !matches {
 		return nil, ErrIncorrectPassword
 	}
 
