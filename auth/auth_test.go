@@ -340,13 +340,13 @@ func Test_RegisterHandler(t *testing.T) {
 	})
 }
 
-func testMustHandler(t *testing.T, fn func(auth.HandlerOption, string)) {
+func testMustHandler(t *testing.T, mustHandler func(string) auth.AnyHandler) {
 	tests := []struct {
 		name    string
 		handler string
 		panics  bool
 	}{
-		{name: "valid", handler: "test", panics: false},
+		{name: "valid", handler: "must", panics: false},
 		{name: "panic on not found", handler: "not found handler", panics: true},
 	}
 
@@ -361,33 +361,28 @@ func testMustHandler(t *testing.T, fn func(auth.HandlerOption, string)) {
 				}()
 			}
 
-			fn(auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}, tt.handler)
-
+			mustHandler(tt.handler)
 		})
 	}
 }
 
 func TestManager_MustHandler(t *testing.T) {
 	t.Parallel()
-	testMustHandler(t, func(opt auth.HandlerOption, handler string) {
-		a := auth.New()
-		if err := a.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+	a := auth.New()
+	if err := a.Extend("must", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-		a.MustHandler(handler)
-	})
+	testMustHandler(t, a.MustHandler)
 }
 
 func Test_MustHandler(t *testing.T) {
 	t.Parallel()
-	testMustHandler(t, func(opt auth.HandlerOption, handler string) {
-		if err := auth.Extend("test", opt); err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+	if err := auth.Extend("must", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-		auth.MustHandler(handler)
-	})
+	testMustHandler(t, auth.MustHandler)
 }
 
 func testLookupHandler(t *testing.T, lookupHandler func(string) (auth.AnyHandler, error)) {
