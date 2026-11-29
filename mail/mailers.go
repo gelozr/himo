@@ -250,12 +250,15 @@ func validateMessage(m *Message) error {
 func buildBody(m *Message) ([]byte, string, error) {
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
-	for _, p := range []struct{ typ, content string }{{"text/plain", m.Text}, {"text/html", m.HTML}} {
+	for _, p := range []struct{ mediaType, content string }{
+		{"text/plain", m.Text},
+		{"text/html", m.HTML},
+	} {
 		if p.content == "" {
 			continue
 		}
 		part, err := mw.CreatePart(textproto.MIMEHeader{
-			"Content-Type":              {p.typ + `; charset="UTF-8"`},
+			"Content-Type":              {p.mediaType + `; charset="UTF-8"`},
 			"Content-Transfer-Encoding": {"quoted-printable"},
 			"Content-Disposition":       {"inline"},
 		})
