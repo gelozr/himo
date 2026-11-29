@@ -25,12 +25,12 @@ func getConfig(cfg []Config) Config {
 		c = cfg[0]
 	}
 
-	c.LogLevel = cmp.Or(c.LogLevel, "info")
-	c.LogFormat = cmp.Or(c.LogFormat, "text")
-	c.LogOutput = cmp.Or(c.LogOutput, "stdout")
-	c.LogPath = cmp.Or(c.LogPath, "./log/app.log")
-
-	return c
+	return Config{
+		LogLevel:  cmp.Or(c.LogLevel, "info"),
+		LogFormat: cmp.Or(c.LogFormat, "text"),
+		LogPath:   cmp.Or(c.LogPath, "./log/app.log"),
+		LogOutput: cmp.Or(c.LogOutput, "stdout"),
+	}
 }
 
 // New returns a logger and a close function that releases the log file, if any.
