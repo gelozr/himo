@@ -87,9 +87,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 		},
 	}
 
-	tok := jwt.NewWithClaims(jwt.SigningMethodHS256, c)
-
-	signed, err := tok.SignedString(d.verifyKey)
+	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(d.verifyKey)
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("signing token: %w", err)
 	}
