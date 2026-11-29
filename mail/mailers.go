@@ -354,7 +354,8 @@ func isFieldName(k string) bool {
 		return false
 	}
 	for i := range len(k) {
-		if k[i] < 33 || k[i] > 126 || k[i] == ':' {
+		c := k[i]
+		if c <= ' ' || c > '~' || c == ':' {
 			return false
 		}
 	}
