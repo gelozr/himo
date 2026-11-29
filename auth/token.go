@@ -101,26 +101,21 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 // Every error matches ErrJWTExpired or ErrJWTInvalid.
 // It does not check revocation; Validate does.
 func (d *JWTDriver) Parse(tokenStr string) (Claims, error) {
-	tok, err := jwt.ParseWithClaims(tokenStr, &Claims{}, func(*jwt.Token) (any, error) {
+	var claims Claims
+	_, err := jwt.ParseWithClaims(tokenStr, &claims, func(*jwt.Token) (any, error) {
 		return d.verifyKey, nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}), jwt.WithExpirationRequired())
 
-	if err != nil {
-		switch {
-		case errors.Is(err, jwt.ErrTokenSignatureInvalid), errors.Is(err, jwt.ErrTokenMalformed):
-			return Claims{}, ErrJWTInvalid
-		case errors.Is(err, jwt.ErrTokenExpired):
-			return Claims{}, ErrJWTExpired
-		default:
-			return Claims{}, fmt.Errorf("%w: %w", ErrJWTInvalid, err)
-		}
+	switch {
+	case err == nil:
+		return claims, nil
+	case errors.Is(err, jwt.ErrTokenSignatureInvalid), errors.Is(err, jwt.ErrTokenMalformed):
+		return Claims{}, ErrJWTInvalid
+	case errors.Is(err, jwt.ErrTokenExpired):
+		return Claims{}, ErrJWTExpired
+	default:
+		return Claims{}, fmt.Errorf("%w: %w", ErrJWTInvalid, err)
 	}
-
-	if c, ok := tok.Claims.(*Claims); ok {
-		return *c, nil
-	}
-
-	return Claims{}, ErrJWTInvalid
 }
 
 // IssueToken creates a JWT for the given user (expected as *User).
