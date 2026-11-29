@@ -34,8 +34,8 @@ func (b *Bus[T]) Subscribe(h Handler[T]) {
 	b.handlers = append(b.handlers, h)
 }
 
-// SubscribeAsync subscribes h to run in the background. Its errors and panics are logged
-// with slog's default logger, not returned by Publish.
+// SubscribeAsync subscribes h using the wrapper configured by SetAsyncHandler.
+// The default wrapper runs h in a goroutine and logs errors and panics with slog's default logger.
 func (b *Bus[T]) SubscribeAsync(h Handler[T]) {
 	b.mu.RLock()
 	wrap := b.asyncHandler
