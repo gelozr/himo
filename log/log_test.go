@@ -14,7 +14,8 @@ func TestNew_JSONFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	logger.Debug("hello", "time", "not a time.Time")
+	const message = "hello"
+	logger.Debug(message, "time", "not a time.Time")
 	if err := closeFn(); err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +28,7 @@ func TestNew_JSONFile(t *testing.T) {
 	if err := json.Unmarshal(data, &rec); err != nil {
 		t.Fatalf("invalid JSON %q: %v", data, err)
 	}
-	if rec["msg"] != "hello" || rec["level"] != "DEBUG" {
+	if rec["msg"] != message || rec["level"] != "DEBUG" {
 		t.Errorf("record = %v", rec)
 	}
 }
