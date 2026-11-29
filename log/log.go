@@ -19,23 +19,23 @@ type Config struct {
 	LogOutput string // stdout or file (default stdout)
 }
 
-func resolveConfig(cfg []Config) Config {
-	var c Config
-	if len(cfg) > 0 {
-		c = cfg[0]
+func resolveConfig(configs []Config) Config {
+	var cfg Config
+	if len(configs) > 0 {
+		cfg = configs[0]
 	}
 
 	return Config{
-		LogLevel:  cmp.Or(c.LogLevel, "info"),
-		LogFormat: cmp.Or(c.LogFormat, "text"),
-		LogPath:   cmp.Or(c.LogPath, "./log/app.log"),
-		LogOutput: cmp.Or(c.LogOutput, "stdout"),
+		LogLevel:  cmp.Or(cfg.LogLevel, "info"),
+		LogFormat: cmp.Or(cfg.LogFormat, "text"),
+		LogPath:   cmp.Or(cfg.LogPath, "./log/app.log"),
+		LogOutput: cmp.Or(cfg.LogOutput, "stdout"),
 	}
 }
 
 // New returns a logger and a close function that releases the log file, if any.
-func New(c ...Config) (*slog.Logger, func() error, error) {
-	cfg := resolveConfig(c)
+func New(configs ...Config) (*slog.Logger, func() error, error) {
+	cfg := resolveConfig(configs)
 
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
