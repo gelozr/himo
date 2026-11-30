@@ -316,9 +316,9 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	}
 	if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
-	} else {
-		http.Error(w, "invalid JSON body", http.StatusBadRequest)
+		return false
 	}
+	http.Error(w, "invalid JSON body", http.StatusBadRequest)
 	return false
 }
 
