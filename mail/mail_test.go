@@ -60,7 +60,10 @@ func TestBuildMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	text, _ := io.ReadAll(part)
+	text, err := io.ReadAll(part)
+	if err != nil {
+		t.Fatalf("read text body: %v", err)
+	}
 	if string(text) != m.Text {
 		t.Errorf("text body = %q", text)
 	}
