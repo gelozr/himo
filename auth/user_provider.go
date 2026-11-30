@@ -32,7 +32,7 @@ type PasswordCredentials struct {
 	Password string
 }
 
-var dummyHash = sync.OnceValue(func() string {
+var dummyPasswordHash = sync.OnceValue(func() string {
 	h, _ := hash.Hash("dummy password")
 	return h
 })
@@ -66,7 +66,7 @@ func (p *MemoryUserProvider) FindByCredentials(_ context.Context, credentials an
 	user, err := p.GetByEmail(creds.Email)
 	if err != nil {
 		// Spend the same hashing time as a real check so response time doesn't reveal which emails exist.
-		_, _ = hash.Check(creds.Password, dummyHash())
+		_, _ = hash.Check(creds.Password, dummyPasswordHash())
 		return nil, fmt.Errorf("get user by email: %w", err)
 	}
 
