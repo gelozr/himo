@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	testGuardEmail    = "a@example.com"
-	testGuardPassword = "secret"
+	testGuardEmail      = "a@example.com"
+	testGuardPassword   = "secret"
+	testGuardSigningKey = "test-key"
 )
 
 type staticUsers map[string]string // email -> password; the email is also the user ID
@@ -28,7 +29,7 @@ func (s staticUsers) FindByCredentials(_ context.Context, c PasswordCredentials)
 }
 
 func newTestGuard() *TokenGuard[PasswordCredentials, string, string] {
-	return NewTokenGuard(staticUsers{testGuardEmail: testGuardPassword}, NewJWTTokens(NewJWTDriver([]byte("test-key"))))
+	return NewTokenGuard(staticUsers{testGuardEmail: testGuardPassword}, NewJWTTokens(NewJWTDriver([]byte(testGuardSigningKey))))
 }
 
 func TestTokenGuard_LoginRefreshVerify(t *testing.T) {
@@ -75,18 +76,16 @@ func TestTokenGuard_Errors(t *testing.T) {
 		t.Errorf("garbage bearer: got %v, want ErrInvalidToken", err)
 	}
 
-	key := []byte("test-key")
-	expiredTokenGuard := NewTokenGuard(staticUsers{}, NewJWTTokens(NewJWTDriver(key)))
 	c := Claims{UserID: "u1", AuthTime: jwt.NewNumericDate(time.Now())}
 	c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Minute))
-	expired, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(key)
+	expired, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString([]byte(testGuardSigningKey))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := expiredTokenGuard.Verify(ctx, expired); !errors.Is(err, ErrTokenExpired) {
+	if _, err := g.Verify(ctx, expired); !errors.Is(err, ErrTokenExpired) {
 		t.Errorf("expired bearer: got %v, want ErrTokenExpired", err)
 	}
-	if _, err := expiredTokenGuard.Refresh(ctx, expired); !errors.Is(err, ErrInvalidToken) || errors.Is(err, ErrTokenExpired) {
+	if _, err := g.Refresh(ctx, expired); !errors.Is(err, ErrInvalidToken) || errors.Is(err, ErrTokenExpired) {
 		t.Errorf("expired refresh: got %v, want ErrInvalidToken only", err)
 	}
 }
