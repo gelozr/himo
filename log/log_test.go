@@ -35,8 +35,8 @@ func TestNew_JSONFile(t *testing.T) {
 
 func TestNew_FilePathWithParentTraversal(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "nested") + "/../app.log"
-	_, closeFn, err := New(Config{LogOutput: "file", LogPath: path})
+	rawPath := filepath.Join(dir, "nested") + "/../app.log"
+	_, closeFn, err := New(Config{LogOutput: "file", LogPath: rawPath})
 	if err != nil {
 		t.Fatal(err)
 	}
