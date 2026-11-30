@@ -32,10 +32,6 @@ func TestRegistry_AddAndSetDefault(t *testing.T) {
 	if got := r.Default(); got != 2 {
 		t.Errorf("Default after SetDefault(b) = %d, want 2", got)
 	}
-
-	if _, err := r.Get("missing"); !errors.Is(err, errNotFound) {
-		t.Errorf("Get(missing) = %v, want errNotFound", err)
-	}
 }
 
 func TestRegistry_SetReplacesEntry(t *testing.T) {
@@ -47,10 +43,13 @@ func TestRegistry_SetReplacesEntry(t *testing.T) {
 	}
 }
 
-func TestRegistry_MustGetMissingPanics(t *testing.T) {
+func TestRegistry_MissingLookup(t *testing.T) {
 	r := New[string, int](errNotFound)
 	r.Set("a", 1)
 
+	if _, err := r.Get("missing"); !errors.Is(err, errNotFound) {
+		t.Errorf("Get(missing) = %v, want errNotFound", err)
+	}
 	defer assertPanicked(t, "MustGet(missing)")
 	r.MustGet("missing")
 }
