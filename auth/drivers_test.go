@@ -81,9 +81,13 @@ func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
 		t.Errorf("wrong key: got %v, want ErrJWTInvalid", err)
 	}
 
-	c := Claims{UserID: userID}
-	c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(time.Hour))
-	hs512, err := jwt.NewWithClaims(jwt.SigningMethodHS512, c).SignedString(key)
+	claims := Claims{
+		UserID: userID,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
+		},
+	}
+	hs512, err := jwt.NewWithClaims(jwt.SigningMethodHS512, claims).SignedString(key)
 	if err != nil {
 		t.Fatal(err)
 	}
