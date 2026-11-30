@@ -57,12 +57,11 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 	case "stdout":
 		output, closeOutput = os.Stdout, func() error { return nil }
 	case "file":
-		var err error
-		output, err = openLogFile(cfg.LogPath)
+		file, err := openLogFile(cfg.LogPath)
 		if err != nil {
 			return nil, nil, err
 		}
-		closeOutput = output.Close
+		output, closeOutput = file, file.Close
 	default:
 		return nil, nil, fmt.Errorf("unknown log output %q", cfg.LogOutput)
 	}
