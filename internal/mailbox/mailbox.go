@@ -24,12 +24,13 @@ func Valid(address string) bool {
 			return false
 		}
 		for i := 0; i < len(local); i++ {
-			if ch := local[i]; ch == '\\' {
+			switch ch := local[i]; {
+			case ch == '\\':
 				i++
 				if local[i] < ' ' || local[i] > '~' {
 					return false
 				}
-			} else if ch < ' ' || ch == '\x7f' {
+			case ch < ' ' || ch == '\x7f':
 				return false
 			}
 		}
