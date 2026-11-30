@@ -9,15 +9,15 @@ import (
 
 // Registry maps names to entries. The first entry added becomes the default.
 type Registry[K comparable, V any] struct {
-	mu          sync.RWMutex
-	entries     map[K]V
-	defaultName K
-	notFound    error
+	mu              sync.RWMutex
+	entries         map[K]V
+	defaultName     K
+	missingEntryErr error
 }
 
-// New creates an empty Registry. Lookups of missing names return notFound wrapped with the name.
-func New[K comparable, V any](notFound error) *Registry[K, V] {
-	return &Registry[K, V]{entries: make(map[K]V), notFound: notFound}
+// New creates an empty Registry. Lookups of missing names return missingEntryErr wrapped with the name.
+func New[K comparable, V any](missingEntryErr error) *Registry[K, V] {
+	return &Registry[K, V]{entries: make(map[K]V), missingEntryErr: missingEntryErr}
 }
 
 // Get returns the entry for name.
@@ -75,7 +75,7 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 func (r *Registry[K, V]) getLocked(name K) (V, error) {
 	v, ok := r.entries[name]
 	if !ok {
-		return v, fmt.Errorf("%w: %v", r.notFound, name)
+		return v, fmt.Errorf("%w: %v", r.missingEntryErr, name)
 	}
 	return v, nil
 }
