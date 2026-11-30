@@ -161,7 +161,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 
 	mux.HandleFunc("POST /register", func(w http.ResponseWriter, r *http.Request) {
 		var c credentials
-		if !decode(w, r, &c) {
+		if !decodeJSONBody(w, r, &c) {
 			return
 		}
 		if err := c.validate(); err != nil {
@@ -188,7 +188,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 
 	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
 		var c credentials
-		if !decode(w, r, &c) {
+		if !decodeJSONBody(w, r, &c) {
 			return
 		}
 
@@ -308,7 +308,7 @@ func mailFrom() (mail.Address, error) {
 
 const maxJSONBodyBytes = 1 << 20
 
-func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, v any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 	decoder := json.NewDecoder(r.Body)
 	err := decoder.Decode(v)
