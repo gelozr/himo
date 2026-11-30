@@ -92,27 +92,17 @@ func TestManager_MustHasher(t *testing.T) {
 func testMustHasher(t *testing.T, lookup func(hash.Method) hash.Hasher) {
 	t.Helper()
 
-	tests := []struct {
-		name   string
-		method hash.Method
-		panics bool
-	}{
-		{name: "hasher found", method: hash.Bcrypt},
-		{name: "missing hasher", method: "not found hasher", panics: true},
-	}
+	t.Run("hasher found", func(t *testing.T) {
+		hasher := lookup(hash.Bcrypt)
+		if _, ok := hasher.(hash.BcryptHasher); !ok {
+			t.Errorf("expected hash.BcryptHasher, got %T", hasher)
+		}
+	})
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if tt.panics {
-				defer assertMissingHasherPanic(t)
-			}
-
-			hasher := lookup(tt.method)
-			if _, ok := hasher.(hash.BcryptHasher); !ok {
-				t.Errorf("expected hash.BcryptHasher, got %T", hasher)
-			}
-		})
-	}
+	t.Run("missing hasher", func(t *testing.T) {
+		defer assertMissingHasherPanic(t)
+		lookup("not found hasher")
+	})
 }
 
 func TestManager_ZeroValueMissingHasher(t *testing.T) {
