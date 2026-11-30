@@ -319,6 +319,9 @@ func addressDomain(address string) string {
 }
 
 func formatAddress(a Address) string {
+	if a.Name == "" {
+		return "<" + a.Address + ">"
+	}
 	// Let net/mail format the display name without re-quoting the validated mailbox.
 	const placeholder = "x@example.com"
 	name := strings.TrimSuffix((&mail.Address{Name: a.Name, Address: placeholder}).String(), "<"+placeholder+">")
