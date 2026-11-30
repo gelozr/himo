@@ -61,6 +61,10 @@ type userRegistered struct {
 	Email string
 }
 
+type tokenResponse struct {
+	Token any `json:"token"`
+}
+
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -199,7 +203,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 			serverError(w, r, logger, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"token": token})
+		writeJSON(w, http.StatusOK, tokenResponse{Token: token})
 	})
 
 	mux.HandleFunc("POST /refresh", func(w http.ResponseWriter, r *http.Request) {
@@ -214,7 +218,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 			http.Error(w, "invalid token", http.StatusUnauthorized)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"token": token})
+		writeJSON(w, http.StatusOK, tokenResponse{Token: token})
 	})
 
 	mux.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
