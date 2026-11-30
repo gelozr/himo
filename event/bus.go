@@ -50,14 +50,14 @@ func (b *Bus[T]) SubscribeAsync(h Handler[T]) {
 // SetAsyncHandler replaces how SubscribeAsync wraps handlers (e.g. a worker pool,
 // or a synchronous wrapper in tests). It only affects later subscriptions.
 // The wrapper runs during subscription and must be safe for concurrent calls.
-func (b *Bus[T]) SetAsyncHandler(ah func(Handler[T]) Handler[T]) error {
-	if ah == nil {
+func (b *Bus[T]) SetAsyncHandler(wrap func(Handler[T]) Handler[T]) error {
+	if wrap == nil {
 		return errors.New("nil async handler")
 	}
 
 	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.asyncHandler = ah
+	b.asyncHandler = wrap
+	b.mu.Unlock()
 
 	return nil
 }
