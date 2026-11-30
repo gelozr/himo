@@ -237,6 +237,21 @@ func TestManager_ExtendRejectsNilHasher(t *testing.T) {
 	assertRoundTrip(t, manager, "password")
 }
 
+func assertMockHash(t *testing.T, hashPassword func(string) (string, error), mock *mockHasher, password, want string) {
+	t.Helper()
+
+	got, err := hashPassword(password)
+	if (err != nil) != mock.shouldFailHash {
+		t.Errorf("Hash() expected error = %v, got %v", mock.shouldFailHash, err)
+	}
+	if !mock.calledHash {
+		t.Errorf("mockHasher Hash() expected to be called")
+	}
+	if got != want {
+		t.Errorf("mockHasher Hash() expected to return %s, got %s", want, got)
+	}
+}
+
 func TestManager_Hash(t *testing.T) {
 	hasher := hash.New()
 	password := "123456"
@@ -260,18 +275,7 @@ func TestManager_Hash(t *testing.T) {
 				t.Fatalf("SetDefault() error = %v, want nil", err)
 			}
 
-			s, err := hasher.Hash(password)
-			if (err != nil) != tt.hasher.shouldFailHash {
-				t.Errorf("Hash() expected error = %v, got %v", tt.hasher.shouldFailHash, err)
-			}
-
-			if !tt.hasher.calledHash {
-				t.Errorf("mockHasher Hash() expected to be called")
-			}
-
-			if s != tt.expectedHash {
-				t.Errorf("mockHasher Hash() expected to return %s, got %s", tt.expectedHash, s)
-			}
+			assertMockHash(t, hasher.Hash, tt.hasher, password, tt.expectedHash)
 		})
 	}
 }
@@ -414,18 +418,7 @@ func TestHash(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			useFacadeMock(t, tt.hasher)
 
-			s, err := hash.Hash(password)
-			if (err != nil) != tt.hasher.shouldFailHash {
-				t.Errorf("Hash() expected error = %v, got %v", tt.hasher.shouldFailHash, err)
-			}
-
-			if !tt.hasher.calledHash {
-				t.Errorf("mockHasher Hash() expected to be called")
-			}
-
-			if s != tt.expectedHash {
-				t.Errorf("mockHasher Hash() expected to return %s, got %s", tt.expectedHash, s)
-			}
+			assertMockHash(t, hash.Hash, tt.hasher, password, tt.expectedHash)
 		})
 	}
 }
