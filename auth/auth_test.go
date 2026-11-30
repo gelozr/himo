@@ -712,28 +712,24 @@ func Test_Login(t *testing.T) {
 
 func testLogout(t *testing.T, fn func(auth.HandlerOption, context.Context, string) error) {
 	tests := []struct {
-		name           string
-		driver         auth.Validator[any, any]
-		wantErr        bool
-		expectedResult string
+		name    string
+		driver  auth.Validator[any, any]
+		wantErr bool
 	}{
 		{
-			name:           "unsupported",
-			driver:         &MockDriver{},
-			wantErr:        true,
-			expectedResult: "",
+			name:    "unsupported",
+			driver:  &MockDriver{},
+			wantErr: true,
 		},
 		{
-			name:           "failed",
-			driver:         &MockSessionDriver{shouldFailLogout: true},
-			wantErr:        true,
-			expectedResult: "",
+			name:    "failed",
+			driver:  &MockSessionDriver{shouldFailLogout: true},
+			wantErr: true,
 		},
 		{
-			name:           "success",
-			driver:         &MockSessionDriver{},
-			wantErr:        false,
-			expectedResult: "sessionID",
+			name:    "success",
+			driver:  &MockSessionDriver{},
+			wantErr: false,
 		},
 	}
 
