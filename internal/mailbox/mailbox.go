@@ -58,17 +58,17 @@ func ParseAddress(value string) (*mail.Address, error) {
 	}
 	for _, span := range taggedIPv6Literal.FindAllStringIndex(value, -1) {
 		start, end := span[0], span[1]
-		literal := value[start:end]
-		untagged := "@[" + literal[len("@[IPv6:"):]
-		candidate, parseErr := parseAddressWithQuotedLocal(value[:start] + untagged + value[end:])
+		taggedLiteral := value[start:end]
+		untaggedLiteral := "@[" + taggedLiteral[len("@[IPv6:"):]
+		candidate, parseErr := parseAddressWithQuotedLocal(value[:start] + untaggedLiteral + value[end:])
 		if parseErr != nil {
 			continue
 		}
-		local, ok := strings.CutSuffix(candidate.Address, untagged)
+		local, ok := strings.CutSuffix(candidate.Address, untaggedLiteral)
 		if !ok {
 			continue
 		}
-		candidate.Address = local + literal
+		candidate.Address = local + taggedLiteral
 		if Valid(candidate.Address) {
 			return candidate, nil
 		}
