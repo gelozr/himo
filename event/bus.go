@@ -42,7 +42,7 @@ func (b *Bus[T]) SubscribeAsync(h Handler[T]) {
 	b.mu.RUnlock()
 
 	if wrap == nil {
-		wrap = b.goHandler
+		wrap = b.wrapInGoroutine
 	}
 	b.Subscribe(wrap(h))
 }
@@ -94,7 +94,7 @@ func (b *Bus[T]) Type() reflect.Type {
 	return reflect.TypeFor[T]()
 }
 
-func (b *Bus[T]) goHandler(h Handler[T]) Handler[T] {
+func (b *Bus[T]) wrapInGoroutine(h Handler[T]) Handler[T] {
 	return func(ctx context.Context, evt T) error {
 		// The publisher's ctx is often a request that ends before the handler does.
 		handlerCtx := context.WithoutCancel(ctx)
