@@ -75,7 +75,7 @@ func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
 
 	other, _, err := NewJWTDriver([]byte("other-key")).Sign(userID, time.Now())
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("sign token with a different key: %v", err)
 	}
 	if _, err := d.Validate(ctx, other); !errors.Is(err, ErrJWTInvalid) {
 		t.Errorf("wrong key: got %v, want ErrJWTInvalid", err)
@@ -89,7 +89,7 @@ func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
 	}
 	hs512, err := jwt.NewWithClaims(jwt.SigningMethodHS512, claims).SignedString(key)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("sign HS512 token: %v", err)
 	}
 	if _, err := d.Validate(ctx, hs512); !errors.Is(err, ErrJWTInvalid) {
 		t.Errorf("unexpected alg: got %v, want ErrJWTInvalid", err)
