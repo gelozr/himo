@@ -36,8 +36,12 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer func() { _ = resp.Body.Close() }()
+		data, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if resp.StatusCode != want {
-			t.Fatalf("%s %s = %d, want %d", method, path, resp.StatusCode, want)
+			t.Fatalf("%s %s = %d, want %d (body %q)", method, path, resp.StatusCode, want, data)
 		}
 		if path == "/me" && want == http.StatusUnauthorized {
 			challenge := `Bearer realm="himo"`
@@ -47,10 +51,6 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 			if got := resp.Header.Get("WWW-Authenticate"); got != challenge {
 				t.Errorf("%s %s WWW-Authenticate = %q, want %q", method, path, got, challenge)
 			}
-		}
-		data, err := io.ReadAll(resp.Body)
-		if err != nil {
-			t.Fatal(err)
 		}
 		return data
 	}
