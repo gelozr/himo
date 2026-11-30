@@ -176,19 +176,19 @@ func TestBus_AsyncWrapperCanPublish(t *testing.T) {
 	}
 
 	handlerErr := errors.New("handler called")
-	done := make(chan struct{})
+	result := make(chan error, 1)
 	go func() {
 		bus.SubscribeAsync(func(context.Context, userCreated) error { return handlerErr })
-		close(done)
+		result <- publishErr
 	}()
 
 	select {
-	case <-done:
+	case err := <-result:
+		if err != nil {
+			t.Fatalf("Publish in wrapper returned %v", err)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("SubscribeAsync blocked when the wrapper called Publish")
-	}
-	if publishErr != nil {
-		t.Fatalf("Publish in wrapper returned %v", publishErr)
 	}
 	if err := bus.Publish(ctx, userCreated{}); !errors.Is(err, handlerErr) {
 		t.Errorf("Publish after subscription returned %v, want %v", err, handlerErr)
