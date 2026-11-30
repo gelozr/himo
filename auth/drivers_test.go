@@ -32,7 +32,7 @@ func TestJWTDriver_IssueTokenRejectsNilUser(t *testing.T) {
 
 func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 	const userID = "u1"
-	ctx := context.Background()
+	ctx := t.Context()
 	d := NewJWTDriver([]byte("test-key"))
 
 	issued, err := d.IssueToken(ctx, &User{ID: userID})
@@ -69,7 +69,7 @@ func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 
 func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
 	const userID = "u1"
-	ctx := context.Background()
+	ctx := t.Context()
 	key := []byte("test-key")
 	d := NewJWTDriver(key)
 
@@ -100,7 +100,7 @@ func TestMemorySessionDriver_RejectsNilUser(t *testing.T) {
 	d := NewMemorySessionDriver()
 	var user *User
 
-	if id, err := d.Login(context.Background(), user); id != "" || !errors.Is(err, ErrInvalidUser) {
+	if id, err := d.Login(t.Context(), user); id != "" || !errors.Is(err, ErrInvalidUser) {
 		t.Errorf("Login = %q, %v; want empty session ID and ErrInvalidUser", id, err)
 	}
 }
@@ -225,7 +225,7 @@ func TestJWTDriver_RefreshStopsAfterMaxLoginAge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.RefreshToken(context.Background(), old); !errors.Is(err, ErrJWTExpired) {
+	if _, err := d.RefreshToken(t.Context(), old); !errors.Is(err, ErrJWTExpired) {
 		t.Errorf("got %v, want ErrJWTExpired", err)
 	}
 }
