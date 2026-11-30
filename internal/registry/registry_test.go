@@ -51,21 +51,20 @@ func TestRegistry_MustGetMissingPanics(t *testing.T) {
 	r := New[string, int](errNotFound)
 	r.Set("a", 1)
 
-	defer func() {
-		if recover() == nil {
-			t.Error("MustGet(missing) did not panic")
-		}
-	}()
+	defer assertPanicked(t, "MustGet(missing)")
 	r.MustGet("missing")
 }
 
 func TestRegistry_EmptyDefaultPanics(t *testing.T) {
-	defer func() {
-		if recover() == nil {
-			t.Error("Default on an empty registry did not panic")
-		}
-	}()
+	defer assertPanicked(t, "Default on an empty registry")
 	New[string, int](errNotFound).Default()
+}
+
+func assertPanicked(t *testing.T, operation string) {
+	t.Helper()
+	if recover() == nil {
+		t.Errorf("%s did not panic", operation)
+	}
 }
 
 // Run with -race.
