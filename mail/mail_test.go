@@ -153,11 +153,13 @@ func TestBuildMessage_RejectsInvalidMessages(t *testing.T) {
 		"space k": func(m *Message) { m.Headers["X Foo"] = "v" },
 		"long":    func(m *Message) { m.Subject = strings.Repeat("a", 1000) },
 	} {
-		m := testMessage()
-		edit(m)
-		if _, err := buildMessage(m, time.Now()); err == nil {
-			t.Errorf("%s: expected error", name)
-		}
+		t.Run(name, func(t *testing.T) {
+			m := testMessage()
+			edit(m)
+			if _, err := buildMessage(m, time.Now()); err == nil {
+				t.Fatal("expected error")
+			}
+		})
 	}
 }
 
