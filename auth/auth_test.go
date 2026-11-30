@@ -608,15 +608,14 @@ func testValidate(t *testing.T, fn func(auth.HandlerOption, context.Context, str
 				t.Errorf("Validate() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if err == nil {
-				if v.User == nil {
-					t.Fatalf("Validate() expected non-nil")
-				}
-
-				_, ok := v.User.(*MockUser)
-				if !ok {
-					t.Fatalf("Validate() expected mock user")
-				}
+			if err != nil {
+				return
+			}
+			if v.User == nil {
+				t.Fatalf("Validate() expected non-nil")
+			}
+			if _, ok := v.User.(*MockUser); !ok {
+				t.Fatalf("Validate() expected mock user")
 			}
 		})
 	}
