@@ -75,9 +75,15 @@ func TestTokenGuard_Errors(t *testing.T) {
 		t.Errorf("garbage bearer: got %v, want ErrInvalidToken", err)
 	}
 
-	c := Claims{UserID: "u1", AuthTime: jwt.NewNumericDate(time.Now())}
-	c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Minute))
-	expired, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString([]byte(testGuardSigningKey))
+	now := time.Now()
+	claims := Claims{
+		UserID:   "u1",
+		AuthTime: jwt.NewNumericDate(now),
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(now.Add(-time.Minute)),
+		},
+	}
+	expired, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(testGuardSigningKey))
 	if err != nil {
 		t.Fatal(err)
 	}
