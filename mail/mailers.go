@@ -344,8 +344,8 @@ func foldSubject(line string) string {
 	trailing := line[len(content):]
 	maxContentLength := maxHeaderLineLength - len(trailing)
 	for len(content) > maxContentLength {
-		cut := strings.LastIndexAny(content[:min(len(content), maxHeaderLineLength+1)], " \t")
-		cut = len(strings.TrimRight(content[:cut+1], " \t"))
+		lastWhitespace := strings.LastIndexAny(content[:min(len(content), maxHeaderLineLength+1)], " \t")
+		cut := len(strings.TrimRight(content[:lastWhitespace+1], " \t"))
 		if cut == 0 {
 			break
 		}
