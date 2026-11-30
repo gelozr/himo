@@ -98,12 +98,12 @@ func (p *MemoryUserProvider) GetByEmail(email string) (*User, error) {
 // Expects user of type *User and returns the stored copy; the argument is not modified.
 // An existing email returns ErrUserAlreadyExists.
 func (p *MemoryUserProvider) RegisterUser(_ context.Context, user any) (any, error) {
-	u, _ := user.(*User)
-	if u == nil {
+	input, _ := user.(*User)
+	if input == nil {
 		return nil, errors.New("invalid user type")
 	}
 
-	key := strings.ToLower(u.Email)
+	key := strings.ToLower(input.Email)
 	p.mu.RLock()
 	_, exists := p.users[key]
 	p.mu.RUnlock()
@@ -111,12 +111,12 @@ func (p *MemoryUserProvider) RegisterUser(_ context.Context, user any) (any, err
 		return nil, ErrUserAlreadyExists
 	}
 
-	passwordHash, err := hash.Hash(u.Password)
+	passwordHash, err := hash.Hash(input.Password)
 	if err != nil {
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
-	stored := User{ID: uuid.NewString(), Email: u.Email, Password: passwordHash}
+	stored := User{ID: uuid.NewString(), Email: input.Email, Password: passwordHash}
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
