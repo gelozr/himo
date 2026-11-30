@@ -142,19 +142,21 @@ func assertLineLengths(t *testing.T, raw []byte) {
 
 func TestBuildMessage_RejectsInvalidMessages(t *testing.T) {
 	for name, edit := range map[string]func(*Message){
-		"subject": func(m *Message) { m.Subject = "hi\r\nBcc: victim@example.com" },
-		"to":      func(m *Message) { m.To[0].Address = "to@example.com\r\nBcc: victim@example.com" },
-		"name":    func(m *Message) { m.From.Name = "x\nBcc: victim@example.com" },
-		"header":  func(m *Message) { m.Headers["X-A"] = "v\r\nBcc: victim@example.com" },
-		"no rcpt": func(m *Message) { m.To = nil },
-		"no body": func(m *Message) { m.Text, m.HTML = "", "" },
-		"dup":     func(m *Message) { m.Headers["content-type"] = "text/plain" },
-		"bcc":     func(m *Message) { m.Headers["Bcc"] = "victim@example.com" },
-		"cc":      func(m *Message) { m.Headers["cc"] = "other@example.com" },
-		"base64":  func(m *Message) { m.Headers["content-transfer-encoding"] = "base64" },
-		"empty k": func(m *Message) { m.Headers[""] = "v" },
-		"space k": func(m *Message) { m.Headers["X Foo"] = "v" },
-		"long":    func(m *Message) { m.Subject = strings.Repeat("a", 1000) },
+		"subject":     func(m *Message) { m.Subject = "hi\r\nBcc: victim@example.com" },
+		"to":          func(m *Message) { m.To[0].Address = "to@example.com\r\nBcc: victim@example.com" },
+		"name":        func(m *Message) { m.From.Name = "x\nBcc: victim@example.com" },
+		"header":      func(m *Message) { m.Headers["X-A"] = "v\r\nBcc: victim@example.com" },
+		"no rcpt":     func(m *Message) { m.To = nil },
+		"no body":     func(m *Message) { m.Text, m.HTML = "", "" },
+		"dup":         func(m *Message) { m.Headers["content-type"] = "text/plain" },
+		"bcc":         func(m *Message) { m.Headers["Bcc"] = "victim@example.com" },
+		"cc":          func(m *Message) { m.Headers["cc"] = "other@example.com" },
+		"base64":      func(m *Message) { m.Headers["content-transfer-encoding"] = "base64" },
+		"empty k":     func(m *Message) { m.Headers[""] = "v" },
+		"space k":     func(m *Message) { m.Headers["X Foo"] = "v" },
+		"colon k":     func(m *Message) { m.Headers["X:Foo"] = "v" },
+		"non-ASCII k": func(m *Message) { m.Headers["X-Café"] = "v" },
+		"long":        func(m *Message) { m.Subject = strings.Repeat("a", 1000) },
 	} {
 		t.Run(name, func(t *testing.T) {
 			m := testMessage()

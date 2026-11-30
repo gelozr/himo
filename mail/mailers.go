@@ -358,16 +358,9 @@ func foldSubject(line string) string {
 
 // isFieldName reports whether k is a valid header name: printable ASCII except ':' (RFC 5322 section 3.6.8).
 func isFieldName(k string) bool {
-	if k == "" {
-		return false
-	}
-	for i := range len(k) {
-		c := k[i]
-		if c <= ' ' || c > '~' || c == ':' {
-			return false
-		}
-	}
-	return true
+	return k != "" && !strings.ContainsFunc(k, func(c rune) bool {
+		return c <= ' ' || c > '~' || c == ':'
+	})
 }
 
 func hasNewline(s string) bool {
