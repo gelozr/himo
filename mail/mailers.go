@@ -162,9 +162,9 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		return nil, err
 	}
 
-	to := make([]string, len(m.To))
-	for i, a := range m.To {
-		to[i] = formatAddress(a)
+	formattedRecipients := make([]string, len(m.To))
+	for i, recipient := range m.To {
+		formattedRecipients[i] = formatAddress(recipient)
 	}
 	domain := addressDomain(m.From.Address)
 
@@ -198,7 +198,7 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 	writeHeader("Message-ID", fmt.Sprintf("<%d.%s@%s>", now.UnixNano(), uuid.NewString(), domain))
 	writeHeader("Subject", m.Subject)
 	writeHeader("From", formatAddress(m.From))
-	writeHeader("To", strings.Join(to, ",\r\n "))
+	writeHeader("To", strings.Join(formattedRecipients, ",\r\n "))
 	for _, k := range slices.Sorted(maps.Keys(m.Headers)) {
 		encoded := mime.QEncoding.Encode("utf-8", m.Headers[k])
 		writeHeader(textproto.CanonicalMIMEHeaderKey(k), fold(encoded))
