@@ -50,19 +50,19 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 	}
 
 	var (
-		output  *os.File
-		closeFn func() error
+		output      *os.File
+		closeOutput func() error
 	)
 	switch strings.ToLower(cfg.LogOutput) {
 	case "stdout":
-		output, closeFn = os.Stdout, func() error { return nil }
+		output, closeOutput = os.Stdout, func() error { return nil }
 	case "file":
 		var err error
 		output, err = openLogFile(cfg.LogPath)
 		if err != nil {
 			return nil, nil, err
 		}
-		closeFn = output.Close
+		closeOutput = output.Close
 	default:
 		return nil, nil, fmt.Errorf("unknown log output %q", cfg.LogOutput)
 	}
@@ -74,7 +74,7 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 	} else {
 		handler = slog.NewTextHandler(output, opts)
 	}
-	return slog.New(handler), closeFn, nil
+	return slog.New(handler), closeOutput, nil
 }
 
 func openLogFile(path string) (*os.File, error) {
