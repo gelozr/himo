@@ -78,8 +78,9 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 }
 
 func openLogFile(path string) (*os.File, error) {
-	if dir, _ := filepath.Split(path); dir != "" {
-		if err := os.MkdirAll(dir, 0o750); err != nil {
+	// Keep intermediate directories before .. so the original path can be opened.
+	if parent, _ := filepath.Split(path); parent != "" {
+		if err := os.MkdirAll(parent, 0o750); err != nil {
 			return nil, fmt.Errorf("create output dir: %w", err)
 		}
 	}
