@@ -158,7 +158,11 @@ func TestManager_ZeroValueCheck(t *testing.T) {
 }
 
 func TestManager_Hasher(t *testing.T) {
-	h := hash.New()
+	testHasherLookup(t, hash.New().Hasher)
+}
+
+func testHasherLookup(t *testing.T, lookup func(hash.Method) (hash.Hasher, error)) {
+	t.Helper()
 
 	tests := []struct {
 		name    string
@@ -171,7 +175,7 @@ func TestManager_Hasher(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := h.Hasher(tt.method)
+			_, err := lookup(tt.method)
 
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Hasher() expected error = %v, got %v", tt.wantErr, err)
@@ -353,24 +357,7 @@ func TestMustHasher(t *testing.T) {
 }
 
 func TestLookupHasher(t *testing.T) {
-	tests := []struct {
-		name    string
-		method  hash.Method
-		wantErr bool
-	}{
-		{name: "hasher found", method: hash.Bcrypt},
-		{name: "hasher not found", method: "not found hasher", wantErr: true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := hash.LookupHasher(tt.method)
-
-			if (err != nil) != tt.wantErr {
-				t.Errorf("Hasher() expected error = %v, got %v", tt.wantErr, err)
-			}
-		})
-	}
+	testHasherLookup(t, hash.LookupHasher)
 }
 
 func TestHashAndCheck_WithSelectedBuiltinHasher(t *testing.T) {
