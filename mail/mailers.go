@@ -120,14 +120,14 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
 		}
 	}
 
-	w, err := client.Data()
+	dataWriter, err := client.Data()
 	if err != nil {
 		return fmt.Errorf("client data: %w", err)
 	}
-	if _, err := w.Write(msg); err != nil {
+	if _, err := dataWriter.Write(msg); err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
-	if err := w.Close(); err != nil {
+	if err := dataWriter.Close(); err != nil {
 		return fmt.Errorf("writer close: %w", err)
 	}
 
