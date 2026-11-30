@@ -214,7 +214,7 @@ func fakeSMTP(t *testing.T, silent bool, extensions ...string) (*SMTPMailer, <-c
 	}()
 
 	addr := ln.Addr().(*net.TCPAddr)
-	return &SMTPMailer{Host: "127.0.0.1", Port: addr.Port}, got
+	return &SMTPMailer{Host: addr.IP.String(), Port: addr.Port}, got
 }
 
 type smtpMessage struct {
