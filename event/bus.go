@@ -18,7 +18,7 @@ type Handler[T any] func(context.Context, T) error
 type Bus[T any] struct {
 	mu           sync.RWMutex
 	handlers     []Handler[T]
-	asyncHandler func(Handler[T]) Handler[T]
+	asyncWrapper func(Handler[T]) Handler[T]
 	async        sync.WaitGroup
 }
 
@@ -38,7 +38,7 @@ func (b *Bus[T]) Subscribe(h Handler[T]) {
 // The default wrapper runs h in a goroutine and logs errors and panics with slog's default logger.
 func (b *Bus[T]) SubscribeAsync(h Handler[T]) {
 	b.mu.RLock()
-	wrap := b.asyncHandler
+	wrap := b.asyncWrapper
 	b.mu.RUnlock()
 
 	if wrap == nil {
@@ -56,7 +56,7 @@ func (b *Bus[T]) SetAsyncHandler(wrap func(Handler[T]) Handler[T]) error {
 	}
 
 	b.mu.Lock()
-	b.asyncHandler = wrap
+	b.asyncWrapper = wrap
 	b.mu.Unlock()
 
 	return nil
