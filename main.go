@@ -120,12 +120,12 @@ func run() error {
 		return err
 	}
 
-	errc := make(chan error, 1)
-	go func() { errc <- srv.Serve(listener) }()
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- srv.Serve(listener) }()
 	logger.Info("listening", "addr", listener.Addr().String())
 
 	select {
-	case err := <-errc:
+	case err := <-serveErr:
 		return err
 	case <-ctx.Done():
 		// Let a second signal interrupt the graceful shutdown.
@@ -137,7 +137,7 @@ func run() error {
 	// and longer than ReadTimeout so a slow /register finishes publishing before the wait.
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
-	err = srv.Shutdown(shutdownCtx)
+	shutdownErr := srv.Shutdown(shutdownCtx)
 
 	waited := make(chan struct{})
 	go func() {
@@ -149,7 +149,7 @@ func run() error {
 	case <-shutdownCtx.Done():
 		logger.Warn("shutdown timed out with welcome emails still sending")
 	}
-	return err
+	return shutdownErr
 }
 
 func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *slog.Logger) http.Handler {
