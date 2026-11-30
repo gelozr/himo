@@ -42,8 +42,8 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 		return nil, nil, fmt.Errorf("log level: %w", err)
 	}
 
-	format := strings.ToLower(cfg.LogFormat)
-	switch format {
+	normalizedFormat := strings.ToLower(cfg.LogFormat)
+	switch normalizedFormat {
 	case "text", "json":
 	default:
 		return nil, nil, fmt.Errorf("unknown log format %q", cfg.LogFormat)
@@ -69,7 +69,7 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 
 	opts := &slog.HandlerOptions{Level: level}
 	var handler slog.Handler
-	if format == "json" {
+	if normalizedFormat == "json" {
 		handler = slog.NewJSONHandler(output, opts)
 	} else {
 		handler = slog.NewTextHandler(output, opts)
