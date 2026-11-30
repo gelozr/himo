@@ -97,15 +97,15 @@ func (b *Bus[T]) Type() reflect.Type {
 func (b *Bus[T]) goHandler(h Handler[T]) Handler[T] {
 	return func(ctx context.Context, evt T) error {
 		// The publisher's ctx is often a request that ends before the handler does.
-		ctx = context.WithoutCancel(ctx)
+		handlerCtx := context.WithoutCancel(ctx)
 		b.async.Go(func() {
 			defer func() {
 				if r := recover(); r != nil {
-					slog.ErrorContext(ctx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", r)
+					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", r)
 				}
 			}()
-			if err := h(ctx, evt); err != nil {
-				slog.ErrorContext(ctx, "async event handler failed", "event", fmt.Sprintf("%T", evt), "err", err)
+			if err := h(handlerCtx, evt); err != nil {
+				slog.ErrorContext(handlerCtx, "async event handler failed", "event", fmt.Sprintf("%T", evt), "err", err)
 			}
 		})
 		return nil
