@@ -15,21 +15,20 @@ const (
 	testGuardSigningKey = "test-key"
 )
 
-type staticUsers map[string]string // email -> password; the email is also the user ID
+type guardTestUsers struct{}
 
-func (s staticUsers) FindByCredentials(_ context.Context, c PasswordCredentials) (string, error) {
-	pw, ok := s[c.Email]
-	if !ok {
+func (guardTestUsers) FindByCredentials(_ context.Context, c PasswordCredentials) (string, error) {
+	if c.Email != testGuardEmail {
 		return "", ErrUserNotFound
 	}
-	if pw != c.Password {
+	if c.Password != testGuardPassword {
 		return "", ErrIncorrectPassword
 	}
 	return c.Email, nil
 }
 
 func newTestGuard() *TokenGuard[PasswordCredentials, string, string] {
-	return NewTokenGuard(staticUsers{testGuardEmail: testGuardPassword}, NewJWTTokens(NewJWTDriver([]byte(testGuardSigningKey))))
+	return NewTokenGuard(guardTestUsers{}, NewJWTTokens(NewJWTDriver([]byte(testGuardSigningKey))))
 }
 
 func TestTokenGuard_LoginRefreshVerify(t *testing.T) {
