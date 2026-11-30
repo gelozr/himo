@@ -76,15 +76,16 @@ func NewJWTDriver(key []byte) *JWTDriver {
 // authTime is when the user logged in; RefreshToken refuses tokens older than jwtMaxLoginAge.
 func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, error) {
 	now := time.Now()
+	issuedAt := jwt.NewNumericDate(now)
 
 	c := Claims{
 		UserID:   uid,
 		AuthTime: jwt.NewNumericDate(authTime),
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        uuid.NewString(),
-			IssuedAt:  jwt.NewNumericDate(now),
+			IssuedAt:  issuedAt,
 			ExpiresAt: jwt.NewNumericDate(now.Add(jwtTTL)),
-			NotBefore: jwt.NewNumericDate(now),
+			NotBefore: issuedAt,
 		},
 	}
 
