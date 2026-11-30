@@ -111,12 +111,12 @@ func (p *MemoryUserProvider) RegisterUser(_ context.Context, user any) (any, err
 		return nil, ErrUserAlreadyExists
 	}
 
-	hashed, err := hash.Hash(u.Password)
+	passwordHash, err := hash.Hash(u.Password)
 	if err != nil {
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
-	stored := User{ID: uuid.NewString(), Email: u.Email, Password: hashed}
+	stored := User{ID: uuid.NewString(), Email: u.Email, Password: passwordHash}
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
