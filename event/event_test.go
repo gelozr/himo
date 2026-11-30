@@ -70,12 +70,11 @@ func TestBroker_RegisterBusTypeCanPublish(t *testing.T) {
 	broker := NewBroker()
 	broker.RegisterBus(NewBus[string]())
 
-	bus := NewBus[userCreated]()
 	result := make(chan error, 1)
 	go func() {
 		var publishErr error
 		broker.RegisterBus(publisherWithTypeHook{
-			Publisher: bus,
+			Publisher: NewBus[userCreated](),
 			beforeType: func() {
 				publishErr = broker.Publish(ctx, "ready")
 			},
