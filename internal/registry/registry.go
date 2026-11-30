@@ -49,7 +49,7 @@ func (r *Registry[K, V]) Add(name K, v V) bool {
 	if _, ok := r.entries[name]; ok {
 		return false
 	}
-	r.setLocked(name, v)
+	r.storeEntryLocked(name, v)
 	return true
 }
 
@@ -57,7 +57,7 @@ func (r *Registry[K, V]) Add(name K, v V) bool {
 func (r *Registry[K, V]) Set(name K, v V) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.setLocked(name, v)
+	r.storeEntryLocked(name, v)
 }
 
 // SetDefault makes name the default. The name must already be registered.
@@ -88,7 +88,7 @@ func (r *Registry[K, V]) mustGetLocked(name K) V {
 	return v
 }
 
-func (r *Registry[K, V]) setLocked(name K, v V) {
+func (r *Registry[K, V]) storeEntryLocked(name K, v V) {
 	if len(r.entries) == 0 {
 		r.defaultName = name
 	}
