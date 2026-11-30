@@ -64,35 +64,35 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	}
 
 	account := `{"email":"a@example.com","password":"correct horse"}`
-	do("POST", "/register", "", account+" {}", http.StatusBadRequest)
-	do("POST", "/register", "", account+" invalid", http.StatusBadRequest)
-	do("POST", "/register", "", account+" \n", http.StatusCreated)
-	do("POST", "/register", "", account, http.StatusConflict)
-	do("POST", "/register", "", `{"email":"b@example.com","password":"short"}`, http.StatusBadRequest)
+	do(http.MethodPost, "/register", "", account+" {}", http.StatusBadRequest)
+	do(http.MethodPost, "/register", "", account+" invalid", http.StatusBadRequest)
+	do(http.MethodPost, "/register", "", account+" \n", http.StatusCreated)
+	do(http.MethodPost, "/register", "", account, http.StatusConflict)
+	do(http.MethodPost, "/register", "", `{"email":"b@example.com","password":"short"}`, http.StatusBadRequest)
 	for _, body := range []string{
 		`{"email":"Desk <\"front desk\"@example.com>","password":"correct horse"}`,
 		`{"email":"<\"front desk\"@example.com>","password":"correct horse"}`,
 		`{"email":"\"front desk\"@example.com (Desk)","password":"correct horse"}`,
 		`{"email":"\"front\ndesk\"@example.com","password":"correct horse"}`,
 	} {
-		do("POST", "/register", "", body, http.StatusBadRequest)
+		do(http.MethodPost, "/register", "", body, http.StatusBadRequest)
 	}
 	quotedAccount := `{"email":"\"front desk\"@example.com","password":"correct horse"}`
-	do("POST", "/register", "", quotedAccount, http.StatusCreated)
-	do("POST", "/login", "", quotedAccount, http.StatusOK)
-	do("POST", "/login", "", `{"email":"a@example.com","password":"wrong password"}`, http.StatusUnauthorized)
+	do(http.MethodPost, "/register", "", quotedAccount, http.StatusCreated)
+	do(http.MethodPost, "/login", "", quotedAccount, http.StatusOK)
+	do(http.MethodPost, "/login", "", `{"email":"a@example.com","password":"wrong password"}`, http.StatusUnauthorized)
 
-	loginToken := readToken(do("POST", "/login", "", account, http.StatusOK))
+	loginToken := readToken(do(http.MethodPost, "/login", "", account, http.StatusOK))
 
-	do("GET", "/me", "", "", http.StatusUnauthorized)
-	do("GET", "/me", loginToken, "", http.StatusOK)
+	do(http.MethodGet, "/me", "", "", http.StatusUnauthorized)
+	do(http.MethodGet, "/me", loginToken, "", http.StatusOK)
 
-	refreshedToken := readToken(do("POST", "/refresh", loginToken, "", http.StatusOK))
-	do("GET", "/me", loginToken, "", http.StatusUnauthorized) // refresh revokes the old token
-	do("GET", "/me", refreshedToken, "", http.StatusOK)
+	refreshedToken := readToken(do(http.MethodPost, "/refresh", loginToken, "", http.StatusOK))
+	do(http.MethodGet, "/me", loginToken, "", http.StatusUnauthorized) // refresh revokes the old token
+	do(http.MethodGet, "/me", refreshedToken, "", http.StatusOK)
 
-	do("POST", "/logout", refreshedToken, "", http.StatusNoContent)
-	do("GET", "/me", refreshedToken, "", http.StatusUnauthorized)
+	do(http.MethodPost, "/logout", refreshedToken, "", http.StatusNoContent)
+	do(http.MethodGet, "/me", refreshedToken, "", http.StatusUnauthorized)
 }
 
 func TestBearerTokenAllowsMultipleSpaces(t *testing.T) {
