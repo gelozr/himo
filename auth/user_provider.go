@@ -63,14 +63,14 @@ func (p *MemoryUserProvider) FindByCredentials(_ context.Context, credentials an
 		return nil, &kindError{"invalid credentials type", ErrInvalidCredentials}
 	}
 
-	u, err := p.GetByEmail(creds.Email)
+	user, err := p.GetByEmail(creds.Email)
 	if err != nil {
 		// Spend the same hashing time as a real check so response time doesn't reveal which emails exist.
 		_, _ = hash.Check(creds.Password, dummyHash())
 		return nil, fmt.Errorf("get user by email: %w", err)
 	}
 
-	matches, err := hash.Check(creds.Password, u.Password)
+	matches, err := hash.Check(creds.Password, user.Password)
 	if err != nil {
 		return nil, fmt.Errorf("check password: %w", err)
 	}
@@ -78,20 +78,20 @@ func (p *MemoryUserProvider) FindByCredentials(_ context.Context, credentials an
 		return nil, ErrIncorrectPassword
 	}
 
-	return u, nil
+	return user, nil
 }
 
 // GetByEmail returns a copy of the user with the given email or ErrUserNotFound.
 func (p *MemoryUserProvider) GetByEmail(email string) (*User, error) {
 	key := strings.ToLower(email)
 	p.mu.RLock()
-	u, ok := p.users[key]
+	user, ok := p.users[key]
 	p.mu.RUnlock()
 
 	if !ok {
 		return nil, ErrUserNotFound
 	}
-	return &u, nil
+	return &user, nil
 }
 
 // RegisterUser stores a copy of the user with a generated ID and hashed password.
