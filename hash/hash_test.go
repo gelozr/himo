@@ -16,8 +16,13 @@ func assertRoundTrip(t *testing.T, hasher hash.Hasher, password string) {
 	if err != nil {
 		t.Fatalf("Hash() error = %v, want nil", err)
 	}
+	assertPasswordCheck(t, hasher.Check, password, hashed)
+}
 
-	ok, err := hasher.Check(password, hashed)
+func assertPasswordCheck(t *testing.T, check func(string, string) (bool, error), password, hashed string) {
+	t.Helper()
+
+	ok, err := check(password, hashed)
 	if err != nil {
 		t.Fatalf("Check() error = %v, want nil", err)
 	}
@@ -25,9 +30,9 @@ func assertRoundTrip(t *testing.T, hasher hash.Hasher, password string) {
 		t.Errorf("Check() expected true, got false")
 	}
 
-	ok, err = hasher.Check("wrong password", hashed)
+	ok, err = check("wrong password", hashed)
 	if err != nil {
-		t.Fatalf("Check() error = %v, want nil", err)
+		t.Fatalf("Check(wrong password) error = %v, want nil", err)
 	}
 	if ok {
 		t.Errorf("Check(wrong password) expected false, got true")
@@ -335,21 +340,7 @@ func TestHash_WithDefaultHasher(t *testing.T) {
 		t.Fatalf("Hash() did not return a bcrypt hash: %v", err)
 	}
 
-	ok, err := hash.Check(password, hashed)
-	if err != nil {
-		t.Fatalf("Check() error = %v, want nil", err)
-	}
-	if !ok {
-		t.Errorf("Check() expected true, got false")
-	}
-
-	ok, err = hash.Check("wrong password", hashed)
-	if err != nil {
-		t.Fatalf("Check() error = %v, want nil", err)
-	}
-	if ok {
-		t.Errorf("Check(wrong password) expected false, got true")
-	}
+	assertPasswordCheck(t, hash.Check, password, hashed)
 }
 
 func TestMustHasher(t *testing.T) {
