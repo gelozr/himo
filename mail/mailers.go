@@ -140,10 +140,10 @@ func checkSMTPUTF8(client *smtp.Client, m *Message) error {
 	if ok, _ := client.Extension("SMTPUTF8"); ok {
 		return nil
 	}
-	nonASCII := func(a Address) bool {
+	requiresSMTPUTF8 := func(a Address) bool {
 		return strings.ContainsFunc(a.Address, func(r rune) bool { return r > unicode.MaxASCII })
 	}
-	if nonASCII(m.From) || slices.ContainsFunc(m.To, nonASCII) {
+	if requiresSMTPUTF8(m.From) || slices.ContainsFunc(m.To, requiresSMTPUTF8) {
 		return errors.New("SMTP server does not advertise SMTPUTF8 required by an envelope address")
 	}
 	return nil
