@@ -116,8 +116,8 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	signalCtx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopSignals()
 
 	listener, err := net.Listen("tcp", srv.Addr)
 	if err != nil {
@@ -131,9 +131,9 @@ func run() error {
 	select {
 	case err := <-serveErr:
 		return err
-	case <-ctx.Done():
+	case <-signalCtx.Done():
 		// Let a second signal interrupt the graceful shutdown.
-		stop()
+		stopSignals()
 	}
 
 	logger.Info("shutting down")
