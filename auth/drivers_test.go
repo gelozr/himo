@@ -248,10 +248,10 @@ func TestMemoryUserProvider_EmailIsCaseInsensitive(t *testing.T) {
 	ctx := context.Background()
 	p := NewMemoryUserProvider()
 	if _, err := p.RegisterUser(ctx, &User{Email: "A@Example.com", Password: password}); err != nil {
-		t.Fatal(err)
+		t.Fatalf("register original email: %v", err)
 	}
 	if _, err := p.RegisterUser(ctx, &User{Email: "a@example.com", Password: tooLongPassword}); !errors.Is(err, ErrUserAlreadyExists) {
-		t.Errorf("got %v, want ErrUserAlreadyExists", err)
+		t.Errorf("register email with different case: got %v, want ErrUserAlreadyExists", err)
 	}
 	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: "a@EXAMPLE.com", Password: password}); err != nil {
 		t.Errorf("login with different case: %v", err)
