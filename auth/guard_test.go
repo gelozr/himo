@@ -32,7 +32,7 @@ func newTestGuard() *TokenGuard[PasswordCredentials, string, string] {
 }
 
 func TestTokenGuard_LoginRefreshVerify(t *testing.T) {
-	ctx := context.Background()
+	ctx := t.Context()
 	g := newTestGuard()
 
 	tok, err := g.Login(ctx, PasswordCredentials{Email: testGuardEmail, Password: testGuardPassword})
@@ -59,7 +59,7 @@ func TestTokenGuard_LoginRefreshVerify(t *testing.T) {
 }
 
 func TestTokenGuard_Errors(t *testing.T) {
-	ctx := context.Background()
+	ctx := t.Context()
 	g := newTestGuard()
 
 	for _, c := range []PasswordCredentials{
