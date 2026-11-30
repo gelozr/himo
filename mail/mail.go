@@ -60,9 +60,9 @@ var _ Mailer = (*Manager)(nil)
 // NewManager creates a Manager with the SMTP mailer registered as the default.
 // Use RegisterDriver and SetDefaultDriver to send through another Mailer.
 func NewManager(cfg Config) *Manager {
-	m := &Manager{mailers: registry.New[Driver, Mailer](ErrMailerNotFound)}
-	m.mailers.Set(SMTP, NewSMTPMailer(cfg))
-	return m
+	mailers := registry.New[Driver, Mailer](ErrMailerNotFound)
+	mailers.Set(SMTP, NewSMTPMailer(cfg))
+	return &Manager{mailers: mailers}
 }
 
 // Mailer returns the mailer registered under driver.
