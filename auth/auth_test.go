@@ -357,7 +357,7 @@ func testMustHandler(t *testing.T, mustHandler func(string) auth.AnyHandler) {
 func TestManager_MustHandler(t *testing.T) {
 	t.Parallel()
 	a := auth.New()
-	if err := a.Extend("must", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+	if err := a.RegisterHandler("must", &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -366,7 +366,7 @@ func TestManager_MustHandler(t *testing.T) {
 
 func Test_MustHandler(t *testing.T) {
 	t.Parallel()
-	if err := auth.Extend("must", auth.HandlerOption{UserProvider: &MockUserProvider{}, Driver: &MockDriver{}}); err != nil {
+	if err := auth.RegisterHandler("must", &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
