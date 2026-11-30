@@ -28,8 +28,11 @@ func TestNew_JSONFile(t *testing.T) {
 	if err := json.Unmarshal(data, &rec); err != nil {
 		t.Fatalf("invalid JSON %q: %v", data, err)
 	}
-	if rec["msg"] != message || rec["level"] != "DEBUG" {
-		t.Errorf("record = %v", rec)
+	if got := rec["msg"]; got != message {
+		t.Errorf("message = %#v, want %q", got, message)
+	}
+	if got := rec["level"]; got != "DEBUG" {
+		t.Errorf("level = %#v, want %q", got, "DEBUG")
 	}
 }
 
