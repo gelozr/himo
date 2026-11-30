@@ -78,12 +78,13 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 }
 
 func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
+	implicitTLS := s.Port == 465
 	tlsCfg := &tls.Config{
 		ServerName:         s.Host,
 		InsecureSkipVerify: s.SkipTLSVerify, //nolint:gosec // opt-in through Config.MailSkipTLSVerify, for local test servers
 	}
 
-	if s.Port == 465 {
+	if implicitTLS {
 		conn = tls.Client(conn, tlsCfg)
 	}
 
@@ -94,7 +95,7 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
 	}
 	defer func() { _ = client.Close() }()
 
-	if s.Port != 465 {
+	if !implicitTLS {
 		if ok, _ := client.Extension("STARTTLS"); ok {
 			if err := client.StartTLS(tlsCfg); err != nil {
 				return fmt.Errorf("start tls: %w", err)
