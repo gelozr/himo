@@ -39,10 +39,10 @@ type Manager struct {
 
 // New returns a Manager with Bcrypt (the default) and Argon2ID hashers.
 func New() *Manager {
-	m := &Manager{hashers: registry.New[Method, Hasher](ErrHasherNotFound)}
-	m.hashers.Set(Bcrypt, BcryptHasher{})
-	m.hashers.Set(Argon2ID, Argon2IDHasher{})
-	return m
+	hashers := registry.New[Method, Hasher](ErrHasherNotFound)
+	hashers.Set(Bcrypt, BcryptHasher{})
+	hashers.Set(Argon2ID, Argon2IDHasher{})
+	return &Manager{hashers: hashers}
 }
 
 // Hash generates a password hash using the default Method.
