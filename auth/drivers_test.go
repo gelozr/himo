@@ -195,14 +195,18 @@ func TestMemoryUserProvider_HashesPasswords(t *testing.T) {
 
 	creds := PasswordCredentials{Email: "a@example.com", Password: "secret"}
 	in := &User{Email: creds.Email, Password: creds.Password}
-	out, err := p.RegisterUser(ctx, in)
+	registered, err := p.RegisterUser(ctx, in)
 	if err != nil {
 		t.Fatal(err)
+	}
+	stored, ok := registered.(*User)
+	if !ok || stored == nil {
+		t.Fatalf("RegisterUser = %v (%T), want a user", registered, registered)
 	}
 	if in.ID != "" || in.Password != creds.Password {
 		t.Errorf("RegisterUser modified its argument: %+v", in)
 	}
-	if out.(*User).Password == creds.Password {
+	if stored.Password == creds.Password {
 		t.Error("password stored in plain text")
 	}
 
