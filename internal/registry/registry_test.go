@@ -7,7 +7,7 @@ import (
 
 var errNotFound = errors.New("not found")
 
-func TestRegistry(t *testing.T) {
+func TestRegistry_AddAndSetDefault(t *testing.T) {
 	r := New[string, int](errNotFound)
 
 	if !r.Add("a", 1) {
