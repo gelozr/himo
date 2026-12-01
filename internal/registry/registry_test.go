@@ -68,23 +68,27 @@ func assertPanicked(t *testing.T, operation string) {
 
 // Run with -race.
 func TestRegistry_Concurrent(_ *testing.T) {
-	const iterations = 200
+	const (
+		iterations  = 200
+		updatedName = "a"
+		readName    = "b"
+	)
 	r := New[string, int](errNotFound)
-	r.Set("a", 1)
-	r.Set("b", 2)
+	r.Set(updatedName, 1)
+	r.Set(readName, 2)
 
 	writerDone := make(chan struct{})
 	go func() {
 		defer close(writerDone)
 		for i := range iterations {
-			r.Set("a", i)
-			_ = r.SetDefault("b")
-			_ = r.SetDefault("a")
+			r.Set(updatedName, i)
+			_ = r.SetDefault(readName)
+			_ = r.SetDefault(updatedName)
 		}
 	}()
 	for range iterations {
 		_ = r.Default()
-		_, _ = r.Get("b")
+		_, _ = r.Get(readName)
 	}
 	<-writerDone
 }
