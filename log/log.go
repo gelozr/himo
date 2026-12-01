@@ -83,9 +83,9 @@ func openLogFile(path string) (*os.File, error) {
 			return nil, fmt.Errorf("create output dir: %w", err)
 		}
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("open output file: %w", err)
 	}
-	return f, nil
+	return file, nil
 }
