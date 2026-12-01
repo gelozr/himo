@@ -75,12 +75,12 @@ func (a *BaseAuth[C, U, P]) Attempt(ctx context.Context, creds C) (U, string, er
 		return user, "", fmt.Errorf("authenticate: %w", err)
 	}
 
-	sess, err := a.Login(ctx, user)
+	sessionID, err := a.Login(ctx, user)
 	if err != nil {
 		return user, "", fmt.Errorf("login: %w", err)
 	}
 
-	return user, sess, nil
+	return user, sessionID, nil
 }
 
 // Login delegates to the driver if it implements LoginHandler.
