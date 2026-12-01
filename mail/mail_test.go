@@ -124,9 +124,9 @@ func TestBuildMessage_FoldsLongASCIISubject(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertLineLengths(t, raw)
-	_, afterSubject, _ := strings.Cut(string(raw), "\r\nSubject: ")
-	subject, _, _ := strings.Cut(afterSubject, "\r\nFrom: ")
-	if strings.ReplaceAll(subject, "\r\n", "") != m.Subject {
+	_, afterSubject, _ := bytes.Cut(raw, []byte("\r\nSubject: "))
+	subject, _, _ := bytes.Cut(afterSubject, []byte("\r\nFrom: "))
+	if string(bytes.ReplaceAll(subject, []byte("\r\n"), nil)) != m.Subject {
 		t.Fatal("unfolded subject differs from the original")
 	}
 }
