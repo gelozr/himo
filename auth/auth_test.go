@@ -328,13 +328,13 @@ func Test_RegisterHandler(t *testing.T) {
 	testRegisterHandler(t, auth.RegisterHandler)
 }
 
-func testMustHandler(t *testing.T, mustHandler func(string) auth.AnyHandler) {
+func testMustHandler(t *testing.T, handlerName string, mustHandler func(string) auth.AnyHandler) {
 	tests := []struct {
 		name    string
 		handler string
 		panics  bool
 	}{
-		{name: "valid", handler: "must", panics: false},
+		{name: "valid", handler: handlerName, panics: false},
 		{name: "panic on not found", handler: "not found handler", panics: true},
 	}
 
@@ -356,21 +356,23 @@ func testMustHandler(t *testing.T, mustHandler func(string) auth.AnyHandler) {
 
 func TestManager_MustHandler(t *testing.T) {
 	t.Parallel()
+	const handlerName = "must"
 	a := auth.New()
-	if err := a.RegisterHandler("must", &MockHandler{}); err != nil {
+	if err := a.RegisterHandler(handlerName, &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	testMustHandler(t, a.MustHandler)
+	testMustHandler(t, handlerName, a.MustHandler)
 }
 
 func Test_MustHandler(t *testing.T) {
 	t.Parallel()
-	if err := auth.RegisterHandler("must", &MockHandler{}); err != nil {
+	handlerName := "must-handler-" + rand.Text()
+	if err := auth.RegisterHandler(handlerName, &MockHandler{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	testMustHandler(t, auth.MustHandler)
+	testMustHandler(t, handlerName, auth.MustHandler)
 }
 
 func testLookupHandler(t *testing.T, handlerName string, lookupHandler func(string) (auth.AnyHandler, error)) {
