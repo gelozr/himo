@@ -41,25 +41,25 @@ var (
 
 // New creates a Manager and registers a "default" handler.
 // Optionally accepts a HandlerOption to override the default driver or user provider.
-func New(option ...HandlerOption) *Manager {
+func New(options ...HandlerOption) *Manager {
 	m := &Manager{handlers: registry.New[string, AnyHandler](ErrHandlerNotFound)}
 
-	var o HandlerOption
-	if len(option) > 0 {
-		o = option[0]
+	var option HandlerOption
+	if len(options) > 0 {
+		option = options[0]
 	}
 
-	if o.Driver == nil {
+	if option.Driver == nil {
 		// A random key per process: tokens don't survive restarts. Pass your own driver to persist them.
 		key := make([]byte, 32)
 		rand.Read(key)
-		o.Driver = NewJWTDriver(key)
+		option.Driver = NewJWTDriver(key)
 	}
-	if o.UserProvider == nil {
-		o.UserProvider = NewMemoryUserProvider()
+	if option.UserProvider == nil {
+		option.UserProvider = NewMemoryUserProvider()
 	}
 
-	m.handlers.Set("default", NewBaseAuth(o.UserProvider, o.Driver))
+	m.handlers.Set("default", NewBaseAuth(option.UserProvider, option.Driver))
 
 	return m
 }
