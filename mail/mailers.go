@@ -252,26 +252,26 @@ func validateMessage(m *Message) error {
 func buildBody(m *Message) ([]byte, string, error) {
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
-	for _, p := range []struct{ mediaType, content string }{
+	for _, bodyPart := range []struct{ mediaType, content string }{
 		{"text/plain", m.Text},
 		{"text/html", m.HTML},
 	} {
-		if p.content == "" {
+		if bodyPart.content == "" {
 			continue
 		}
 		part, err := mw.CreatePart(textproto.MIMEHeader{
-			"Content-Type":              {p.mediaType + `; charset="UTF-8"`},
+			"Content-Type":              {bodyPart.mediaType + `; charset="UTF-8"`},
 			"Content-Transfer-Encoding": {"quoted-printable"},
 			"Content-Disposition":       {"inline"},
 		})
 		if err != nil {
 			return nil, "", err
 		}
-		qp := quotedprintable.NewWriter(part)
-		if _, err := qp.Write([]byte(p.content)); err != nil {
+		encoder := quotedprintable.NewWriter(part)
+		if _, err := encoder.Write([]byte(bodyPart.content)); err != nil {
 			return nil, "", err
 		}
-		if err := qp.Close(); err != nil {
+		if err := encoder.Close(); err != nil {
 			return nil, "", err
 		}
 	}
