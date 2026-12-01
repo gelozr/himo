@@ -149,7 +149,7 @@ func checkSMTPUTF8(client *smtp.Client, m *Message) error {
 	return nil
 }
 
-const maxHeaderLineLength = 998
+const maxHeaderLineBytes = 998
 
 // buildMessage renders m as a MIME multipart/alternative message.
 func buildMessage(m *Message, now time.Time) ([]byte, error) {
@@ -180,12 +180,12 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		if k == "Subject" {
 			if encoded := mime.QEncoding.Encode("utf-8", v); encoded != v {
 				line = k + ": " + foldEncodedWords(encoded)
-			} else if len(line) > maxHeaderLineLength {
+			} else if len(line) > maxHeaderLineBytes {
 				line = foldSubject(line)
 			}
 		}
 		for physicalLine := range strings.SplitSeq(line, "\r\n") {
-			if len(physicalLine) > maxHeaderLineLength {
+			if len(physicalLine) > maxHeaderLineBytes {
 				oversizedHeader = k
 				return
 			}
@@ -205,7 +205,7 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 	}
 	writeHeader("Content-Type", "multipart/alternative; boundary="+boundary)
 	if oversizedHeader != "" {
-		return nil, fmt.Errorf("header %s is longer than %d characters", oversizedHeader, maxHeaderLineLength)
+		return nil, fmt.Errorf("header %s is longer than %d characters", oversizedHeader, maxHeaderLineBytes)
 	}
 	message.WriteString("\r\n")
 	message.Write(body)
@@ -341,9 +341,9 @@ func foldSubject(line string) string {
 	// Subject whitespace can be folded before text, but its trailing spaces cannot.
 	content := strings.TrimRight(line, " \t")
 	trailing := line[len(content):]
-	maxContentLength := maxHeaderLineLength - len(trailing)
+	maxContentLength := maxHeaderLineBytes - len(trailing)
 	for len(content) > maxContentLength {
-		lastWhitespace := strings.LastIndexAny(content[:min(len(content), maxHeaderLineLength+1)], " \t")
+		lastWhitespace := strings.LastIndexAny(content[:min(len(content), maxHeaderLineBytes+1)], " \t")
 		cut := len(strings.TrimRight(content[:lastWhitespace+1], " \t"))
 		if cut == 0 {
 			break
