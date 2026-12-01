@@ -59,7 +59,7 @@ func New(option ...HandlerOption) *Manager {
 		o.UserProvider = NewMemoryUserProvider()
 	}
 
-	_ = m.Extend("default", o)
+	m.handlers.Set("default", NewBaseAuth(o.UserProvider, o.Driver))
 
 	return m
 }
