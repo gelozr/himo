@@ -180,11 +180,15 @@ func testHasherLookup(t *testing.T, lookup func(hash.Method) (hash.Hasher, error
 }
 
 func TestManager_HashCheckSelectedBuiltinHasher(t *testing.T) {
-	hasher := hash.New()
+	testBuiltinHasherRoundTrips(t, hash.New().MustHasher)
+}
+
+func testBuiltinHasherRoundTrips(t *testing.T, lookup func(hash.Method) hash.Hasher) {
+	t.Helper()
 
 	for _, method := range []hash.Method{hash.Bcrypt, hash.Argon2ID} {
 		t.Run(string(method), func(t *testing.T) {
-			assertRoundTrip(t, hasher.MustHasher(method), "123456")
+			assertRoundTrip(t, lookup(method), "123456")
 		})
 	}
 }
@@ -350,11 +354,7 @@ func TestLookupHasher(t *testing.T) {
 }
 
 func TestHashAndCheck_WithSelectedBuiltinHasher(t *testing.T) {
-	for _, method := range []hash.Method{hash.Bcrypt, hash.Argon2ID} {
-		t.Run(string(method), func(t *testing.T) {
-			assertRoundTrip(t, hash.MustHasher(method), "123456")
-		})
-	}
+	testBuiltinHasherRoundTrips(t, hash.MustHasher)
 }
 
 func useFacadeMock(t *testing.T, hasher *mockHasher) {
