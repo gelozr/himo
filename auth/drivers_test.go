@@ -221,11 +221,12 @@ func TestMemoryUserProvider_HashesPasswords(t *testing.T) {
 
 func TestJWTDriver_RefreshStopsAfterMaxLoginAge(t *testing.T) {
 	d := NewJWTDriver([]byte("test-key"))
-	old, _, err := d.Sign("u1", time.Now().Add(-jwtMaxLoginAge-time.Minute))
+	authTime := time.Now().Add(-jwtMaxLoginAge - time.Minute)
+	token, _, err := d.Sign("u1", authTime)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("sign token for an old login: %v", err)
 	}
-	if _, err := d.RefreshToken(t.Context(), old); !errors.Is(err, ErrJWTExpired) {
+	if _, err := d.RefreshToken(t.Context(), token); !errors.Is(err, ErrJWTExpired) {
 		t.Errorf("got %v, want ErrJWTExpired", err)
 	}
 }
