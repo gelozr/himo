@@ -170,11 +170,11 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 		}
 
 		u, err := users.RegisterUser(r.Context(), &auth.User{Email: c.Email, Password: c.Password})
-		if errors.Is(err, auth.ErrUserAlreadyExists) {
+		switch {
+		case errors.Is(err, auth.ErrUserAlreadyExists):
 			http.Error(w, "email already registered", http.StatusConflict)
 			return
-		}
-		if err != nil {
+		case err != nil:
 			serverError(w, r, logger, err)
 			return
 		}
