@@ -114,9 +114,9 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
 	if err := client.Mail(m.From.Address); err != nil {
 		return fmt.Errorf("client mail: %w", err)
 	}
-	for _, a := range m.To {
-		if err := client.Rcpt(a.Address); err != nil {
-			return fmt.Errorf("client rcpt: %s: %w", a.Address, err)
+	for _, recipient := range m.To {
+		if err := client.Rcpt(recipient.Address); err != nil {
+			return fmt.Errorf("client rcpt: %s: %w", recipient.Address, err)
 		}
 	}
 
