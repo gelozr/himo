@@ -17,7 +17,7 @@ func TestNewJWTDriver_CopiesKey(t *testing.T) {
 	d := NewJWTDriver(key)
 	clear(key)
 
-	if !bytes.Equal(d.verifyKey, want) {
+	if !bytes.Equal(d.key, want) {
 		t.Fatal("clearing the input changed the driver's key")
 	}
 }

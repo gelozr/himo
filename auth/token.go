@@ -47,7 +47,7 @@ type Claims struct {
 // Revoked token IDs are kept in memory until the token would expire anyway,
 // so revocations are lost on restart and not shared between processes.
 type JWTDriver struct {
-	verifyKey []byte
+	key []byte
 
 	mu        sync.Mutex
 	revoked   map[string]time.Time // token ID -> token expiry
@@ -67,8 +67,8 @@ func NewJWTDriver(key []byte) *JWTDriver {
 		panic("auth: JWT key must not be empty")
 	}
 	return &JWTDriver{
-		verifyKey: bytes.Clone(key),
-		revoked:   make(map[string]time.Time),
+		key:     bytes.Clone(key),
+		revoked: make(map[string]time.Time),
 	}
 }
 
@@ -89,7 +89,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 		},
 	}
 
-	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(d.verifyKey)
+	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(d.key)
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("signing token: %w", err)
 	}
@@ -103,7 +103,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 func (d *JWTDriver) Parse(tokenStr string) (Claims, error) {
 	var claims Claims
 	_, err := jwt.ParseWithClaims(tokenStr, &claims, func(*jwt.Token) (any, error) {
-		return d.verifyKey, nil
+		return d.key, nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}), jwt.WithExpirationRequired())
 
 	switch {
