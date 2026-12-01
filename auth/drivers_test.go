@@ -36,33 +36,33 @@ func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 	d := NewJWTDriver([]byte("test-key"))
 
 	issued, err := d.IssueToken(ctx, &User{ID: userID})
-	token, ok := issued.(string)
+	originalToken, ok := issued.(string)
 	if err != nil || !ok {
 		t.Fatalf("IssueToken = %T, %v; want a string and no error", issued, err)
 	}
 
-	v, err := d.Validate(ctx, token)
+	v, err := d.Validate(ctx, originalToken)
 	user, ok := v.User.(*User)
 	if err != nil || !ok || user == nil || user.ID != userID {
 		t.Fatalf("Validate = %v, %v; want user %q and no error", v, err, userID)
 	}
 
-	refreshed, err := d.RefreshToken(ctx, token)
-	newToken, ok := refreshed.(string)
+	refreshed, err := d.RefreshToken(ctx, originalToken)
+	refreshedToken, ok := refreshed.(string)
 	if err != nil || !ok {
 		t.Fatalf("RefreshToken = %T, %v; want a string and no error", refreshed, err)
 	}
-	if _, err := d.Validate(ctx, token); !errors.Is(err, ErrJWTRevoked) {
+	if _, err := d.Validate(ctx, originalToken); !errors.Is(err, ErrJWTRevoked) {
 		t.Errorf("old token after refresh: got %v, want ErrJWTRevoked", err)
 	}
-	if _, err := d.RefreshToken(ctx, token); !errors.Is(err, ErrJWTRevoked) {
+	if _, err := d.RefreshToken(ctx, originalToken); !errors.Is(err, ErrJWTRevoked) {
 		t.Errorf("second refresh of same token: got %v, want ErrJWTRevoked", err)
 	}
 
-	if err := d.RevokeToken(ctx, newToken); err != nil {
+	if err := d.RevokeToken(ctx, refreshedToken); err != nil {
 		t.Fatalf("RevokeToken: %v", err)
 	}
-	if _, err := d.Validate(ctx, newToken); !errors.Is(err, ErrJWTRevoked) {
+	if _, err := d.Validate(ctx, refreshedToken); !errors.Is(err, ErrJWTRevoked) {
 		t.Errorf("revoked token: got %v, want ErrJWTRevoked", err)
 	}
 }
