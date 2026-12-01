@@ -245,7 +245,7 @@ func TestJWTDriver_ParseErrorsAreTyped(t *testing.T) {
 func TestMemoryUserProvider_EmailIsCaseInsensitive(t *testing.T) {
 	const password = "secret"
 	tooLongPassword := strings.Repeat("a", 73)
-	ctx := context.Background()
+	ctx := t.Context()
 	p := NewMemoryUserProvider()
 	if _, err := p.RegisterUser(ctx, &User{Email: "A@Example.com", Password: password}); err != nil {
 		t.Fatalf("register original email: %v", err)
