@@ -169,11 +169,11 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 	domain := addressDomain(m.From.Address)
 
 	var (
-		message bytes.Buffer
-		tooLong string
+		message         bytes.Buffer
+		oversizedHeader string
 	)
 	writeHeader := func(k, v string) {
-		if tooLong != "" {
+		if oversizedHeader != "" {
 			return
 		}
 		line := k + ": " + v
@@ -184,9 +184,9 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 				line = foldSubject(line)
 			}
 		}
-		for l := range strings.SplitSeq(line, "\r\n") {
-			if len(l) > maxHeaderLineLength {
-				tooLong = k
+		for physicalLine := range strings.SplitSeq(line, "\r\n") {
+			if len(physicalLine) > maxHeaderLineLength {
+				oversizedHeader = k
 				return
 			}
 		}
@@ -204,8 +204,8 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		writeHeader(textproto.CanonicalMIMEHeaderKey(k), foldEncodedWords(encoded))
 	}
 	writeHeader("Content-Type", "multipart/alternative; boundary="+boundary)
-	if tooLong != "" {
-		return nil, fmt.Errorf("header %s is longer than %d characters", tooLong, maxHeaderLineLength)
+	if oversizedHeader != "" {
+		return nil, fmt.Errorf("header %s is longer than %d characters", oversizedHeader, maxHeaderLineLength)
 	}
 	message.WriteString("\r\n")
 	message.Write(body)
