@@ -46,7 +46,7 @@ func (r *Registry[K, V]) Add(name K, entry V) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if _, ok := r.entries[name]; ok {
+	if _, exists := r.entries[name]; exists {
 		return false
 	}
 	r.storeEntryLocked(name, entry)
@@ -73,8 +73,8 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 }
 
 func (r *Registry[K, V]) getLocked(name K) (V, error) {
-	entry, ok := r.entries[name]
-	if !ok {
+	entry, exists := r.entries[name]
+	if !exists {
 		return entry, fmt.Errorf("%w: %v", r.missingEntryErr, name)
 	}
 	return entry, nil
