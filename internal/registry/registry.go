@@ -41,23 +41,23 @@ func (r *Registry[K, V]) Default() V {
 	return r.mustGetLocked(r.defaultName)
 }
 
-// Add stores v under name unless the name is taken, and reports whether it did.
-func (r *Registry[K, V]) Add(name K, v V) bool {
+// Add stores entry under name unless the name is taken, and reports whether it did.
+func (r *Registry[K, V]) Add(name K, entry V) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
 	if _, ok := r.entries[name]; ok {
 		return false
 	}
-	r.storeEntryLocked(name, v)
+	r.storeEntryLocked(name, entry)
 	return true
 }
 
-// Set stores v under name, replacing any existing entry.
-func (r *Registry[K, V]) Set(name K, v V) {
+// Set stores entry under name, replacing any existing entry.
+func (r *Registry[K, V]) Set(name K, entry V) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.storeEntryLocked(name, v)
+	r.storeEntryLocked(name, entry)
 }
 
 // SetDefault makes name the default. The name must already be registered.
@@ -88,9 +88,9 @@ func (r *Registry[K, V]) mustGetLocked(name K) V {
 	return entry
 }
 
-func (r *Registry[K, V]) storeEntryLocked(name K, v V) {
+func (r *Registry[K, V]) storeEntryLocked(name K, entry V) {
 	if len(r.entries) == 0 {
 		r.defaultName = name
 	}
-	r.entries[name] = v
+	r.entries[name] = entry
 }
