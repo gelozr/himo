@@ -77,6 +77,7 @@ func NewJWTDriver(key []byte) *JWTDriver {
 func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, error) {
 	now := time.Now()
 	issuedAt := jwt.NewNumericDate(now)
+	expiresAt := jwt.NewNumericDate(now.Add(jwtTTL))
 
 	c := Claims{
 		UserID:   uid,
@@ -84,7 +85,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        uuid.NewString(),
 			IssuedAt:  issuedAt,
-			ExpiresAt: jwt.NewNumericDate(now.Add(jwtTTL)),
+			ExpiresAt: expiresAt,
 			NotBefore: issuedAt,
 		},
 	}
@@ -94,7 +95,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 		return "", time.Time{}, fmt.Errorf("signing token: %w", err)
 	}
 
-	return signed, c.ExpiresAt.Time, nil
+	return signed, expiresAt.Time, nil
 }
 
 // Parse validates and decodes a JWT string into Claims.
