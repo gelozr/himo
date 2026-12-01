@@ -9,14 +9,17 @@ import (
 	"unicode/utf8"
 )
 
-var quotedLocal = regexp.MustCompile(`"(?:[^"\\]|\\.)*"@`)
+const quotedLocalPattern = `"(?:[^"\\]|\\.)*"@`
+
+var quotedLocal = regexp.MustCompile(quotedLocalPattern)
+var leadingQuotedLocal = regexp.MustCompile(`^` + quotedLocalPattern)
 var taggedIPv6Literal = regexp.MustCompile(`(?i)@\[IPv6:[^\[\]]+\]`)
 
 // Valid reports whether address is a bare mailbox, without header syntax outside it.
 func Valid(address string) bool {
 	if strings.HasPrefix(address, `"`) {
-		span := quotedLocal.FindStringIndex(address)
-		if span == nil || span[0] != 0 {
+		span := leadingQuotedLocal.FindStringIndex(address)
+		if span == nil {
 			return false
 		}
 		local := address[1 : span[1]-2]
