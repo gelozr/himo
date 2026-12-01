@@ -28,28 +28,28 @@ func NewBroker() *Broker {
 }
 
 // RegisterBus routes events of bus.Type() to bus, replacing any bus already registered for it.
-func (r *Broker) RegisterBus(bus Publisher) {
+func (broker *Broker) RegisterBus(bus Publisher) {
 	// Publisher.Type can call back into the broker.
 	eventType := bus.Type()
 
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.buses == nil {
-		r.buses = make(map[reflect.Type]Publisher)
+	broker.mu.Lock()
+	defer broker.mu.Unlock()
+	if broker.buses == nil {
+		broker.buses = make(map[reflect.Type]Publisher)
 	}
-	r.buses[eventType] = bus
+	broker.buses[eventType] = bus
 }
 
 // Publish sends event to the bus registered for its dynamic type.
-func (r *Broker) Publish(ctx context.Context, event any) error {
+func (broker *Broker) Publish(ctx context.Context, event any) error {
 	eventType := reflect.TypeOf(event)
 	if eventType == nil {
 		return errors.New("event is nil")
 	}
 
-	r.mu.RLock()
-	bus, ok := r.buses[eventType]
-	r.mu.RUnlock()
+	broker.mu.RLock()
+	bus, ok := broker.buses[eventType]
+	broker.mu.RUnlock()
 
 	if !ok {
 		return fmt.Errorf("event bus [%s] not found", eventType)
