@@ -100,8 +100,8 @@ func (b *Bus[T]) wrapInGoroutine(h Handler[T]) Handler[T] {
 		handlerCtx := context.WithoutCancel(ctx)
 		b.async.Go(func() {
 			defer func() {
-				if r := recover(); r != nil {
-					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", r)
+				if panicValue := recover(); panicValue != nil {
+					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", panicValue)
 				}
 			}()
 			if err := h(handlerCtx, evt); err != nil {
