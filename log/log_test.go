@@ -75,6 +75,6 @@ func TestNew_InvalidFormatDoesNotCreateLogDirectory(t *testing.T) {
 		t.Fatal("expected an invalid format error")
 	}
 	if _, err := os.Stat(dir); !os.IsNotExist(err) {
-		t.Fatalf("expected no log directory, got stat error %v", err)
+		t.Fatalf("os.Stat(%q) = %v, want a not-exist error", dir, err)
 	}
 }
