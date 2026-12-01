@@ -13,9 +13,7 @@ import (
 )
 
 // ErrHasherNotFound is returned when no Hasher is registered for a Method.
-var (
-	ErrHasherNotFound = errors.New("hasher not found")
-)
+var ErrHasherNotFound = errors.New("hasher not found")
 
 // Method names a hashing algorithm.
 type Method string
