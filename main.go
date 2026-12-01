@@ -143,13 +143,13 @@ func run() error {
 	defer cancel()
 	shutdownErr := srv.Shutdown(shutdownCtx)
 
-	waited := make(chan struct{})
+	handlersDone := make(chan struct{})
 	go func() {
 		registered.Wait()
-		close(waited)
+		close(handlersDone)
 	}()
 	select {
-	case <-waited:
+	case <-handlersDone:
 	case <-shutdownCtx.Done():
 		logger.Warn("shutdown timed out with welcome emails still sending")
 	}
