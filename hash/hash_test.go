@@ -194,20 +194,27 @@ func testBuiltinHasherRoundTrips(t *testing.T, lookup func(hash.Method) hash.Has
 }
 
 func TestManager_SetDefault(t *testing.T) {
-	hasher := hash.New()
+	manager := hash.New()
+	testSetDefault(t, hash.Argon2ID, func(_ *testing.T, method hash.Method) error {
+		return manager.SetDefault(method)
+	})
+}
+
+func testSetDefault(t *testing.T, registered hash.Method, setDefault func(*testing.T, hash.Method) error) {
+	t.Helper()
 
 	tests := []struct {
 		name    string
 		method  hash.Method
 		wantErr error
 	}{
-		{name: "hasher found", method: hash.Argon2ID},
+		{name: "hasher found", method: registered},
 		{name: "hasher not found", method: hash.Method("not found hasher"), wantErr: hash.ErrHasherNotFound},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := hasher.SetDefault(tt.method)
+			err := setDefault(t, tt.method)
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("SetDefault() error = %v, want %v", err, tt.wantErr)
 			}
@@ -375,25 +382,10 @@ func useFacadeMock(t *testing.T, hasher *mockHasher) {
 }
 
 func TestSetDefault(t *testing.T) {
-	tests := []struct {
-		name    string
-		method  hash.Method
-		wantErr error
-	}{
-		{name: "hasher found", method: hash.Bcrypt},
-		{name: "hasher not found", method: hash.Method("not found hasher"), wantErr: hash.ErrHasherNotFound},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			useFacadeMock(t, &mockHasher{})
-
-			err := hash.SetDefault(tt.method)
-			if !errors.Is(err, tt.wantErr) {
-				t.Errorf("SetDefault() error = %v, want %v", err, tt.wantErr)
-			}
-		})
-	}
+	testSetDefault(t, hash.Bcrypt, func(t *testing.T, method hash.Method) error {
+		useFacadeMock(t, &mockHasher{})
+		return hash.SetDefault(method)
+	})
 }
 
 func TestHash(t *testing.T) {
