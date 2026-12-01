@@ -25,9 +25,9 @@ func TestBroker_ZeroValue(t *testing.T) {
 func TestBroker_RoutesByType(t *testing.T) {
 	const userID = "1"
 	ctx := context.Background()
-	b := NewBroker()
+	broker := NewBroker()
 	bus := NewBus[userCreated]()
-	b.RegisterBus(bus)
+	broker.RegisterBus(bus)
 
 	var got []string
 	bus.Subscribe(func(_ context.Context, e userCreated) error {
@@ -37,17 +37,17 @@ func TestBroker_RoutesByType(t *testing.T) {
 	handlerErr := errors.New("boom")
 	bus.Subscribe(func(context.Context, userCreated) error { return handlerErr })
 
-	if err := b.Publish(ctx, userCreated{ID: userID}); !errors.Is(err, handlerErr) {
+	if err := broker.Publish(ctx, userCreated{ID: userID}); !errors.Is(err, handlerErr) {
 		t.Errorf("Publish error = %v, want %v", err, handlerErr)
 	}
 	if want := []string{userID}; !slices.Equal(got, want) {
 		t.Errorf("handler got %v, want %v", got, want)
 	}
 
-	if err := b.Publish(ctx, &userCreated{}); err == nil {
+	if err := broker.Publish(ctx, &userCreated{}); err == nil {
 		t.Error("expected error for unregistered pointer type")
 	}
-	if err := b.Publish(ctx, nil); err == nil {
+	if err := broker.Publish(ctx, nil); err == nil {
 		t.Error("expected error for nil event")
 	}
 	if err := bus.Publish(ctx, "wrong"); err == nil {
