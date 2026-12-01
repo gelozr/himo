@@ -68,8 +68,8 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	do(http.MethodPost, "/register", "", account+" invalid", http.StatusBadRequest)
 	do(http.MethodPost, "/register", "", account+" \n", http.StatusCreated)
 	do(http.MethodPost, "/register", "", account, http.StatusConflict)
-	do(http.MethodPost, "/register", "", `{"email":"b@example.com","password":"short"}`, http.StatusBadRequest)
 	for _, body := range []string{
+		`{"email":"b@example.com","password":"short"}`,
 		`{"email":"Desk <\"front desk\"@example.com>","password":"correct horse"}`,
 		`{"email":"<\"front desk\"@example.com>","password":"correct horse"}`,
 		`{"email":"\"front desk\"@example.com (Desk)","password":"correct horse"}`,
