@@ -24,14 +24,14 @@ func TestNew_JSONFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var rec map[string]any
-	if err := json.Unmarshal(data, &rec); err != nil {
+	var record map[string]any
+	if err := json.Unmarshal(data, &record); err != nil {
 		t.Fatalf("invalid JSON %q: %v", data, err)
 	}
-	if got := rec["msg"]; got != message {
+	if got := record["msg"]; got != message {
 		t.Errorf("message = %#v, want %q", got, message)
 	}
-	if got := rec["level"]; got != "DEBUG" {
+	if got := record["level"]; got != "DEBUG" {
 		t.Errorf("level = %#v, want %q", got, "DEBUG")
 	}
 }
