@@ -103,10 +103,10 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 	if m.sessions == nil {
 		m.sessions = make(map[string]session)
 	}
-	sessID := uuid.NewString()
-	m.sessions[sessID] = session{userID: usr.ID, expiresAt: now.Add(sessionTTL)}
+	sessionID := uuid.NewString()
+	m.sessions[sessionID] = session{userID: usr.ID, expiresAt: now.Add(sessionTTL)}
 
-	return sessID, nil
+	return sessionID, nil
 }
 
 // Logout removes the session with the given ID from the in-memory store.
