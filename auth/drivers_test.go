@@ -180,8 +180,8 @@ func TestMemoryUserProvider_ZeroValue(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RegisterUser: %v", err)
 	}
-	want, ok := registered.(*User)
-	if !ok || want == nil {
+	want, _ := registered.(*User)
+	if want == nil {
 		t.Fatalf("RegisterUser = %v (%T), want a user", registered, registered)
 	}
 	if u, err := p.GetByEmail(email); err != nil || u == nil || *u != *want {
@@ -199,8 +199,8 @@ func TestMemoryUserProvider_HashesPasswords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stored, ok := registered.(*User)
-	if !ok || stored == nil {
+	stored, _ := registered.(*User)
+	if stored == nil {
 		t.Fatalf("RegisterUser = %v (%T), want a user", registered, registered)
 	}
 	if in.ID != "" || in.Password != creds.Password {
