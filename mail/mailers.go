@@ -68,13 +68,14 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
 
-	if err = s.deliver(conn, m, msg); err == nil {
+	deliveryErr := s.deliver(conn, m, msg)
+	if deliveryErr == nil {
 		return nil
 	}
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return ctxErr
 	}
-	return err
+	return deliveryErr
 }
 
 func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
