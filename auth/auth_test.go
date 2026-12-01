@@ -53,14 +53,11 @@ type MockDriver struct {
 func (m *MockDriver) Validate(_ context.Context, _ any) (auth.Verified[any], error) {
 	m.validateCalled = true
 
-	var v auth.Verified[any]
-
 	if m.shouldFailValidate {
-		return v, errors.New("mock error")
+		return auth.Verified[any]{}, errors.New("mock error")
 	}
 
-	v.User = m.user
-	return v, nil
+	return auth.Verified[any]{User: m.user}, nil
 }
 
 type MockSessionDriver struct {
@@ -157,13 +154,11 @@ func (m *MockHandler) Authenticate(_ context.Context, _ any) (any, error) {
 func (m *MockHandler) Validate(_ context.Context, _ any) (auth.Verified[any], error) {
 	m.validateCalled = true
 
-	var v auth.Verified[any]
 	if m.shouldFailValidate {
-		return v, errors.New("mock error validate")
+		return auth.Verified[any]{}, errors.New("mock error validate")
 	}
 
-	v.User = m.user
-	return v, nil
+	return auth.Verified[any]{User: m.user}, nil
 }
 
 func TestManager_New(t *testing.T) {
