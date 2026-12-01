@@ -179,7 +179,7 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		line := k + ": " + v
 		if k == "Subject" {
 			if encoded := mime.QEncoding.Encode("utf-8", v); encoded != v {
-				line = k + ": " + fold(encoded)
+				line = k + ": " + foldEncodedWords(encoded)
 			} else if len(line) > maxHeaderLineLength {
 				line = foldSubject(line)
 			}
@@ -201,7 +201,7 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 	writeHeader("To", strings.Join(formattedRecipients, ",\r\n "))
 	for _, k := range slices.Sorted(maps.Keys(m.Headers)) {
 		encoded := mime.QEncoding.Encode("utf-8", m.Headers[k])
-		writeHeader(textproto.CanonicalMIMEHeaderKey(k), fold(encoded))
+		writeHeader(textproto.CanonicalMIMEHeaderKey(k), foldEncodedWords(encoded))
 	}
 	writeHeader("Content-Type", "multipart/alternative; boundary="+boundary)
 	if tooLong != "" {
@@ -327,13 +327,12 @@ func formatAddress(a Address) string {
 	const placeholder = "x@example.com"
 	name := strings.TrimSuffix((&mail.Address{Name: a.Name, Address: placeholder}).String(), "<"+placeholder+">")
 	if strings.HasPrefix(name, "=?") {
-		name = fold(name)
+		name = foldEncodedWords(name)
 	}
 	return name + "<" + a.Address + ">"
 }
 
-// fold breaks a header value onto continuation lines between encoded words.
-func fold(v string) string {
+func foldEncodedWords(v string) string {
 	return strings.ReplaceAll(v, " =?", "\r\n =?")
 }
 
