@@ -85,7 +85,7 @@ func TestTokenGuard_Errors(t *testing.T) {
 	}
 	expired, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(testGuardSigningKey))
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("sign expired bearer fixture: %v", err)
 	}
 	if _, err := g.Verify(ctx, expired); !errors.Is(err, ErrTokenExpired) {
 		t.Errorf("expired bearer: got %v, want ErrTokenExpired", err)
