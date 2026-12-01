@@ -22,9 +22,9 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	defer srv.Close()
 
 	// do sends a request, checks the status and returns the response body.
-	do := func(method, path, token, body string, wantStatus int) []byte {
+	do := func(method, path, token, requestBody string, wantStatus int) []byte {
 		t.Helper()
-		req, err := http.NewRequest(method, srv.URL+path, strings.NewReader(body))
+		req, err := http.NewRequest(method, srv.URL+path, strings.NewReader(requestBody))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -36,12 +36,12 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer func() { _ = resp.Body.Close() }()
-		data, err := io.ReadAll(resp.Body)
+		responseBody, err := io.ReadAll(resp.Body)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if resp.StatusCode != wantStatus {
-			t.Fatalf("%s %s = %d, want %d (body %q)", method, path, resp.StatusCode, wantStatus, data)
+			t.Fatalf("%s %s = %d, want %d (body %q)", method, path, resp.StatusCode, wantStatus, responseBody)
 		}
 		if path == "/me" && wantStatus == http.StatusUnauthorized {
 			challenge := `Bearer realm="himo"`
@@ -52,7 +52,7 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 				t.Errorf("%s %s WWW-Authenticate = %q, want %q", method, path, got, challenge)
 			}
 		}
-		return data
+		return responseBody
 	}
 	readToken := func(body []byte) string {
 		t.Helper()
