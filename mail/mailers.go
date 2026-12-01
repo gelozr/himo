@@ -51,7 +51,7 @@ func NewSMTPMailer(cfg Config) *SMTPMailer {
 // but credentials are never sent (smtp.PlainAuth refuses plaintext except to localhost).
 // Authentication is skipped when Username is empty.
 func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
-	msg, err := buildMessage(m, time.Now())
+	messageData, err := buildMessage(m, time.Now())
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
 
-	deliveryErr := s.deliver(conn, m, msg)
+	deliveryErr := s.deliver(conn, m, messageData)
 	if deliveryErr == nil {
 		return nil
 	}
@@ -78,7 +78,7 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 	return deliveryErr
 }
 
-func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
+func (s *SMTPMailer) deliver(conn net.Conn, m *Message, messageData []byte) error {
 	implicitTLS := s.Port == 465
 	tlsCfg := &tls.Config{
 		ServerName:         s.Host,
@@ -125,7 +125,7 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, msg []byte) error {
 	if err != nil {
 		return fmt.Errorf("client data: %w", err)
 	}
-	if _, err := dataWriter.Write(msg); err != nil {
+	if _, err := dataWriter.Write(messageData); err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
 	if err := dataWriter.Close(); err != nil {
