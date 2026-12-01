@@ -22,7 +22,7 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 	defer srv.Close()
 
 	// do sends a request, checks the status and returns the response body.
-	do := func(method, path, token, body string, want int) []byte {
+	do := func(method, path, token, body string, wantStatus int) []byte {
 		t.Helper()
 		req, err := http.NewRequest(method, srv.URL+path, strings.NewReader(body))
 		if err != nil {
@@ -40,10 +40,10 @@ func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if resp.StatusCode != want {
-			t.Fatalf("%s %s = %d, want %d (body %q)", method, path, resp.StatusCode, want, data)
+		if resp.StatusCode != wantStatus {
+			t.Fatalf("%s %s = %d, want %d (body %q)", method, path, resp.StatusCode, wantStatus, data)
 		}
-		if path == "/me" && want == http.StatusUnauthorized {
+		if path == "/me" && wantStatus == http.StatusUnauthorized {
 			challenge := `Bearer realm="himo"`
 			if token != "" {
 				challenge += `, error="invalid_token"`
