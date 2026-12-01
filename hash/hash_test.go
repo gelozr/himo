@@ -270,6 +270,21 @@ func TestManager_Hash(t *testing.T) {
 	}
 }
 
+func assertMockCheck(t *testing.T, check func(string, string) (bool, error), mock *mockHasher, password, hashed string, want bool) {
+	t.Helper()
+
+	ok, err := check(password, hashed)
+	if (err != nil) != mock.shouldFailCheck {
+		t.Errorf("Check() expected error = %v, got %v", mock.shouldFailCheck, err)
+	}
+	if ok != want {
+		t.Errorf("Check() expected to return %v, got %v", want, ok)
+	}
+	if !mock.calledCheck {
+		t.Errorf("mockHasher Check() expected to be called")
+	}
+}
+
 func TestManager_Check(t *testing.T) {
 	hasher := hash.New()
 
@@ -306,18 +321,7 @@ func TestManager_Check(t *testing.T) {
 				t.Fatalf("SetDefault() error = %v, want nil", err)
 			}
 
-			ok, err := hasher.Check(tt.password, tt.hashed)
-			if (err != nil) != tt.hasher.shouldFailCheck {
-				t.Errorf("Check() expected error = %v, got %v", tt.hasher.shouldFailCheck, err)
-			}
-
-			if ok != tt.expectedCheck {
-				t.Errorf("Check() expected to return %v, got %v", tt.expectedCheck, ok)
-			}
-
-			if !tt.hasher.calledCheck {
-				t.Errorf("mockHasher Check() expected to be called")
-			}
+			assertMockCheck(t, hasher.Check, tt.hasher, tt.password, tt.hashed, tt.expectedCheck)
 		})
 	}
 }
@@ -441,18 +445,7 @@ func TestCheck(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			useFacadeMock(t, tt.hasher)
 
-			ok, err := hash.Check(tt.password, tt.hashed)
-			if (err != nil) != tt.hasher.shouldFailCheck {
-				t.Errorf("Check() expected error = %v, got %v", tt.hasher.shouldFailCheck, err)
-			}
-
-			if ok != tt.expectedCheck {
-				t.Errorf("Check() expected to return %v, got %v", tt.expectedCheck, ok)
-			}
-
-			if !tt.hasher.calledCheck {
-				t.Errorf("mockHasher Check() expected to be called")
-			}
+			assertMockCheck(t, hash.Check, tt.hasher, tt.password, tt.hashed, tt.expectedCheck)
 		})
 	}
 }
