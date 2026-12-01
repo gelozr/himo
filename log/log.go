@@ -67,13 +67,10 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 	}
 
 	opts := &slog.HandlerOptions{Level: level}
-	var handler slog.Handler
 	if normalizedFormat == "json" {
-		handler = slog.NewJSONHandler(output, opts)
-	} else {
-		handler = slog.NewTextHandler(output, opts)
+		return slog.New(slog.NewJSONHandler(output, opts)), closeOutput, nil
 	}
-	return slog.New(handler), closeOutput, nil
+	return slog.New(slog.NewTextHandler(output, opts)), closeOutput, nil
 }
 
 func openLogFile(path string) (*os.File, error) {
