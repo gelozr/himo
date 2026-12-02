@@ -62,13 +62,18 @@ func TestTokenGuard_Errors(t *testing.T) {
 	ctx := t.Context()
 	g := newTestGuard()
 
-	for _, c := range []PasswordCredentials{
-		{Email: testGuardEmail, Password: "wrong"},
-		{Email: "b@example.com", Password: testGuardPassword},
+	for _, tc := range []struct {
+		name  string
+		creds PasswordCredentials
+	}{
+		{"wrong password", PasswordCredentials{Email: testGuardEmail, Password: "wrong"}},
+		{"unknown email", PasswordCredentials{Email: "b@example.com", Password: testGuardPassword}},
 	} {
-		if _, err := g.Login(ctx, c); !errors.Is(err, ErrInvalidCredentials) {
-			t.Errorf("Login(%s): got %v, want ErrInvalidCredentials", c.Email, err)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := g.Login(ctx, tc.creds); !errors.Is(err, ErrInvalidCredentials) {
+				t.Errorf("Login: got %v, want ErrInvalidCredentials", err)
+			}
+		})
 	}
 
 	if _, err := g.Verify(ctx, "garbage"); !errors.Is(err, ErrInvalidToken) {
