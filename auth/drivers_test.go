@@ -120,7 +120,7 @@ func TestMemorySessionDriver_ZeroValue(t *testing.T) {
 		t.Fatalf("Validate = %v, %v; want user %q", verified, err, userID)
 	}
 	if err := d.Logout(ctx, sessionID); err != nil {
-		t.Fatal(err)
+		t.Fatalf("Logout: %v", err)
 	}
 	if _, err := d.Validate(ctx, sessionID); !errors.Is(err, ErrSessionNotFound) {
 		t.Errorf("Validate after Logout = %v; want ErrSessionNotFound", err)
@@ -135,7 +135,7 @@ func TestMemorySessionDriver_ValidateRemovesExpiredSession(t *testing.T) {
 	}
 
 	if _, err := d.Validate(ctx, sessionID); !errors.Is(err, ErrSessionExpired) {
-		t.Fatalf("got %v, want ErrSessionExpired", err)
+		t.Fatalf("Validate = %v; want ErrSessionExpired", err)
 	}
 	if _, err := d.Validate(ctx, sessionID); !errors.Is(err, ErrSessionNotFound) {
 		t.Errorf("Validate after expiration = %v; want ErrSessionNotFound", err)
@@ -150,7 +150,7 @@ func TestMemorySessionDriver_LoginSweepsExpiredSessions(t *testing.T) {
 	}
 
 	if _, err := d.Login(ctx, &User{ID: "u3"}); err != nil {
-		t.Fatal(err)
+		t.Fatalf("Login before Validate: %v", err)
 	}
 	if _, err := d.Validate(ctx, sessionID); !errors.Is(err, ErrSessionNotFound) {
 		t.Errorf("Validate after Login sweep = %v; want ErrSessionNotFound", err)
