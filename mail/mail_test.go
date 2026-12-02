@@ -133,9 +133,10 @@ func TestBuildMessage_FoldsLongASCIISubject(t *testing.T) {
 
 func assertLineLengths(t *testing.T, raw []byte) {
 	t.Helper()
+	const maxRFC5322LineBytes = 998
 	for line := range bytes.SplitSeq(raw, []byte("\r\n")) {
-		if len(line) > 998 {
-			t.Fatalf("line has %d bytes, want at most 998", len(line))
+		if len(line) > maxRFC5322LineBytes {
+			t.Fatalf("line has %d bytes, want at most %d", len(line), maxRFC5322LineBytes)
 		}
 	}
 }
