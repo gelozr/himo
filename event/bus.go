@@ -16,10 +16,10 @@ type Handler[T any] func(context.Context, T) error
 // Bus delivers events of type T to its subscribers. It is safe for concurrent use.
 // Its zero value is an empty Bus ready for use.
 type Bus[T any] struct {
-	mu           sync.RWMutex
-	handlers     []Handler[T]
-	asyncWrapper func(Handler[T]) Handler[T]
-	async        sync.WaitGroup
+	mu                   sync.RWMutex
+	handlers             []Handler[T]
+	asyncWrapper         func(Handler[T]) Handler[T]
+	runningAsyncHandlers sync.WaitGroup
 }
 
 // NewBus creates a Bus whose async handlers run in their own goroutine.
@@ -86,7 +86,7 @@ func (b *Bus[T]) Publish(ctx context.Context, evt any) error {
 // Wait blocks until the async handlers started so far have returned. Call it on shutdown.
 // It doesn't track handlers wrapped by a custom SetAsyncHandler.
 func (b *Bus[T]) Wait() {
-	b.async.Wait()
+	b.runningAsyncHandlers.Wait()
 }
 
 // Type is the event type the bus accepts; Broker routes on it.
@@ -98,7 +98,7 @@ func (b *Bus[T]) wrapInGoroutine(h Handler[T]) Handler[T] {
 	return func(ctx context.Context, evt T) error {
 		// The publisher's ctx is often a request that ends before the handler does.
 		handlerCtx := context.WithoutCancel(ctx)
-		b.async.Go(func() {
+		b.runningAsyncHandlers.Go(func() {
 			defer func() {
 				if panicValue := recover(); panicValue != nil {
 					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", panicValue)
