@@ -238,12 +238,12 @@ func validateMessage(m *Message) error {
 	if m.Text == "" && m.HTML == "" {
 		return errors.New("empty body")
 	}
-	for k, v := range m.Headers {
-		if !isFieldName(k) || hasNewline(v) {
-			return fmt.Errorf("invalid header %q", k)
+	for name, value := range m.Headers {
+		if !isFieldName(name) || hasNewline(value) {
+			return fmt.Errorf("invalid header %q", name)
 		}
-		if reservedHeaders[textproto.CanonicalMIMEHeaderKey(k)] {
-			return fmt.Errorf("header %q is reserved by the mailer", k)
+		if reservedHeaders[textproto.CanonicalMIMEHeaderKey(name)] {
+			return fmt.Errorf("header %q is reserved by the mailer", name)
 		}
 	}
 	return nil
