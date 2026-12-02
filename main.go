@@ -248,9 +248,9 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 }
 
 // requireUser rejects requests without a valid bearer token and stores the user in the request context.
-func requireUser(users *auth.Manager, next http.HandlerFunc) http.Handler {
+func requireUser(users *auth.Manager, next http.HandlerFunc) http.HandlerFunc {
 	const challenge = `Bearer realm="himo"`
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
 		token, ok := bearerToken(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", challenge)
@@ -265,7 +265,7 @@ func requireUser(users *auth.Manager, next http.HandlerFunc) http.Handler {
 			return
 		}
 		next(w, r.WithContext(auth.WithUserCtx(r.Context(), verified.User)))
-	})
+	}
 }
 
 func welcomeMail() (event.Handler[userRegistered], error) {
