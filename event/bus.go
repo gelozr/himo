@@ -71,11 +71,11 @@ func (b *Bus[T]) Publish(ctx context.Context, evt any) error {
 
 	// No copy needed: handlers are only ever appended, which never writes inside this slice's length.
 	b.mu.RLock()
-	handlers := b.handlers
+	handlerSnapshot := b.handlers
 	b.mu.RUnlock()
 
 	var errs []error
-	for _, handle := range handlers {
+	for _, handle := range handlerSnapshot {
 		if err := handle(ctx, typedEvent); err != nil {
 			errs = append(errs, err)
 		}
