@@ -50,20 +50,26 @@ func TestRegistry_MissingLookup(t *testing.T) {
 	if _, err := r.Get("missing"); !errors.Is(err, errNotFound) {
 		t.Errorf("Get(missing) = %v, want errNotFound", err)
 	}
-	defer assertPanicked(t, "MustGet(missing)")
-	r.MustGet("missing")
+	assertPanics(t, "MustGet(missing)", func() {
+		r.MustGet("missing")
+	})
 }
 
 func TestRegistry_EmptyDefaultPanics(t *testing.T) {
-	defer assertPanicked(t, "Default on an empty registry")
-	New[string, int](errNotFound).Default()
+	assertPanics(t, "Default on an empty registry", func() {
+		New[string, int](errNotFound).Default()
+	})
 }
 
-func assertPanicked(t *testing.T, operation string) {
+func assertPanics(t *testing.T, operation string, run func()) {
 	t.Helper()
-	if recover() == nil {
-		t.Errorf("%s did not panic", operation)
-	}
+	defer func() {
+		t.Helper()
+		if recover() == nil {
+			t.Errorf("%s did not panic", operation)
+		}
+	}()
+	run()
 }
 
 // Run with -race.
