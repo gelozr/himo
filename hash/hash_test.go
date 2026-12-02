@@ -246,16 +246,22 @@ func assertMockHash(t *testing.T, hashPassword func(string) (string, error), moc
 	}
 }
 
-func TestManager_Hash(t *testing.T) {
-	manager := hash.New()
-	testMockHashes(t, manager.Hash, func(t *testing.T, hasher *mockHasher) {
+func useManagerMock(manager *hash.Manager) func(*testing.T, *mockHasher) {
+	return func(t *testing.T, hasher *mockHasher) {
+		t.Helper()
+
 		if err := manager.Extend("mock", hasher); err != nil {
 			t.Fatalf("Extend() error = %v, want nil", err)
 		}
 		if err := manager.SetDefault("mock"); err != nil {
 			t.Fatalf("SetDefault() error = %v, want nil", err)
 		}
-	})
+	}
+}
+
+func TestManager_Hash(t *testing.T) {
+	manager := hash.New()
+	testMockHashes(t, manager.Hash, useManagerMock(manager))
 }
 
 func testMockHashes(t *testing.T, hashPassword func(string) (string, error), setup func(*testing.T, *mockHasher)) {
@@ -297,15 +303,7 @@ func assertMockCheck(t *testing.T, check func(string, string) (bool, error), moc
 
 func TestManager_Check(t *testing.T) {
 	manager := hash.New()
-	testMockChecks(t, manager.Check, func(t *testing.T, hasher *mockHasher) {
-		if err := manager.Extend("mock", hasher); err != nil {
-			t.Fatalf("Extend() error = %v, want nil", err)
-		}
-
-		if err := manager.SetDefault("mock"); err != nil {
-			t.Fatalf("SetDefault() error = %v, want nil", err)
-		}
-	})
+	testMockChecks(t, manager.Check, useManagerMock(manager))
 }
 
 func testMockChecks(t *testing.T, check func(string, string) (bool, error), setup func(*testing.T, *mockHasher)) {
