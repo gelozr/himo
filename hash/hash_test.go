@@ -248,6 +248,19 @@ func assertMockHash(t *testing.T, hashPassword func(string) (string, error), moc
 
 func TestManager_Hash(t *testing.T) {
 	manager := hash.New()
+	testMockHashes(t, manager.Hash, func(t *testing.T, hasher *mockHasher) {
+		if err := manager.Extend("mock", hasher); err != nil {
+			t.Fatalf("Extend() error = %v, want nil", err)
+		}
+		if err := manager.SetDefault("mock"); err != nil {
+			t.Fatalf("SetDefault() error = %v, want nil", err)
+		}
+	})
+}
+
+func testMockHashes(t *testing.T, hashPassword func(string) (string, error), setup func(*testing.T, *mockHasher)) {
+	t.Helper()
+
 	password := "123456"
 
 	tests := []struct {
@@ -261,15 +274,8 @@ func TestManager_Hash(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := manager.Extend("mock", tt.hasher); err != nil {
-				t.Fatalf("Extend() error = %v, want nil", err)
-			}
-
-			if err := manager.SetDefault("mock"); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
-			}
-
-			assertMockHash(t, manager.Hash, tt.hasher, password, tt.expectedHash)
+			setup(t, tt.hasher)
+			assertMockHash(t, hashPassword, tt.hasher, password, tt.expectedHash)
 		})
 	}
 }
@@ -382,24 +388,7 @@ func TestSetDefault(t *testing.T) {
 }
 
 func TestHash(t *testing.T) {
-	password := "123456"
-
-	tests := []struct {
-		name         string
-		expectedHash string
-		hasher       *mockHasher
-	}{
-		{name: "hash success", expectedHash: "mock:123456", hasher: &mockHasher{}},
-		{name: "hash failed", expectedHash: "", hasher: &mockHasher{shouldFailHash: true}},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			useFacadeMock(t, tt.hasher)
-
-			assertMockHash(t, hash.Hash, tt.hasher, password, tt.expectedHash)
-		})
-	}
+	testMockHashes(t, hash.Hash, useFacadeMock)
 }
 
 func TestCheck(t *testing.T) {
