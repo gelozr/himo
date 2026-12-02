@@ -56,8 +56,9 @@ func TestRegistry_MissingLookup(t *testing.T) {
 }
 
 func TestRegistry_EmptyDefaultPanics(t *testing.T) {
+	r := New[string, int](errNotFound)
 	assertPanics(t, "Default on an empty registry", func() {
-		New[string, int](errNotFound).Default()
+		r.Default()
 	})
 }
 
