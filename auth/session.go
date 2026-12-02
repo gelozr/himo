@@ -66,18 +66,18 @@ func (m *MemorySessionDriver) Validate(_ context.Context, proof any) (Verified[a
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	sess, ok := m.sessions[sessionID]
+	storedSession, ok := m.sessions[sessionID]
 	if !ok {
 		return Verified[any]{}, ErrSessionNotFound
 	}
 
-	if sess.expiredAt(time.Now()) {
+	if storedSession.expiredAt(time.Now()) {
 		delete(m.sessions, sessionID)
 		return Verified[any]{}, ErrSessionExpired
 	}
 
 	return Verified[any]{
-		User: &User{ID: sess.userID},
+		User: &User{ID: storedSession.userID},
 	}, nil
 }
 
