@@ -27,16 +27,16 @@ func NewBus[T any]() *Bus[T] {
 	return &Bus[T]{}
 }
 
-// Subscribe adds h; Publish runs it synchronously and returns its error.
-func (b *Bus[T]) Subscribe(h Handler[T]) {
+// Subscribe adds a handler that Publish runs synchronously, joining any error it returns.
+func (b *Bus[T]) Subscribe(handler Handler[T]) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.handlers = append(b.handlers, h)
+	b.handlers = append(b.handlers, handler)
 }
 
-// SubscribeAsync subscribes h using the wrapper configured by SetAsyncHandler.
-// The default wrapper runs h in a goroutine and logs errors and panics with slog's default logger.
-func (b *Bus[T]) SubscribeAsync(h Handler[T]) {
+// SubscribeAsync subscribes a handler using the wrapper configured by SetAsyncHandler.
+// The default wrapper runs the handler in a goroutine and logs errors and panics with slog's default logger.
+func (b *Bus[T]) SubscribeAsync(handler Handler[T]) {
 	b.mu.RLock()
 	wrap := b.asyncWrapper
 	b.mu.RUnlock()
@@ -44,7 +44,7 @@ func (b *Bus[T]) SubscribeAsync(h Handler[T]) {
 	if wrap == nil {
 		wrap = b.wrapInGoroutine
 	}
-	b.Subscribe(wrap(h))
+	b.Subscribe(wrap(handler))
 }
 
 // SetAsyncHandler replaces how SubscribeAsync wraps handlers (e.g. a worker pool,
@@ -94,7 +94,7 @@ func (b *Bus[T]) Type() reflect.Type {
 	return reflect.TypeFor[T]()
 }
 
-func (b *Bus[T]) wrapInGoroutine(h Handler[T]) Handler[T] {
+func (b *Bus[T]) wrapInGoroutine(handler Handler[T]) Handler[T] {
 	return func(ctx context.Context, evt T) error {
 		// The publisher's ctx is often a request that ends before the handler does.
 		handlerCtx := context.WithoutCancel(ctx)
@@ -104,7 +104,7 @@ func (b *Bus[T]) wrapInGoroutine(h Handler[T]) Handler[T] {
 					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", panicValue)
 				}
 			}()
-			if err := h(handlerCtx, evt); err != nil {
+			if err := handler(handlerCtx, evt); err != nil {
 				slog.ErrorContext(handlerCtx, "async event handler failed", "event", fmt.Sprintf("%T", evt), "err", err)
 			}
 		})
