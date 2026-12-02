@@ -65,19 +65,23 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	_, err := r.getLocked(name)
-	if err == nil {
-		r.defaultName = name
+	if _, exists := r.entries[name]; !exists {
+		return r.missingNameError(name)
 	}
-	return err
+	r.defaultName = name
+	return nil
 }
 
 func (r *Registry[K, V]) getLocked(name K) (V, error) {
 	entry, exists := r.entries[name]
 	if !exists {
-		return entry, fmt.Errorf("%w: %v", r.missingEntryErr, name)
+		return entry, r.missingNameError(name)
 	}
 	return entry, nil
+}
+
+func (r *Registry[K, V]) missingNameError(name K) error {
+	return fmt.Errorf("%w: %v", r.missingEntryErr, name)
 }
 
 func (r *Registry[K, V]) mustGetLocked(name K) V {
