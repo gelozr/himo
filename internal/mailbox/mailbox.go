@@ -21,23 +21,8 @@ var taggedIPv6Literal = regexp.MustCompile(`(?i)@\[` + ipv6Tag + `:[^\[\]]+\]`)
 func Valid(address string) bool {
 	if strings.HasPrefix(address, `"`) {
 		quotedPrefix := leadingQuotedLocal.FindString(address)
-		if quotedPrefix == "" {
+		if quotedPrefix == "" || !validQuotedLocal(quotedPrefix[1:len(quotedPrefix)-2]) {
 			return false
-		}
-		local := quotedPrefix[1 : len(quotedPrefix)-2]
-		if !utf8.ValidString(local) {
-			return false
-		}
-		for i := 0; i < len(local); i++ {
-			switch ch := local[i]; {
-			case ch == '\\':
-				i++
-				if local[i] < ' ' || local[i] > '~' {
-					return false
-				}
-			case ch < ' ' || ch == '\x7f':
-				return false
-			}
 		}
 		// Go's parser unquotes the local part and rejects an empty one.
 		address = "x@" + address[len(quotedPrefix):]
@@ -53,6 +38,25 @@ func Valid(address string) bool {
 	}
 	parsed, err := mail.ParseAddress(address)
 	return err == nil && parsed.Address == address
+}
+
+// The quoted-local match guarantees an escaped byte follows each backslash.
+func validQuotedLocal(local string) bool {
+	if !utf8.ValidString(local) {
+		return false
+	}
+	for i := 0; i < len(local); i++ {
+		switch ch := local[i]; {
+		case ch == '\\':
+			i++
+			if local[i] < ' ' || local[i] > '~' {
+				return false
+			}
+		case ch < ' ' || ch == '\x7f':
+			return false
+		}
+	}
+	return true
 }
 
 // ParseAddress preserves SMTP mailbox syntax when parsing an optional display name.
