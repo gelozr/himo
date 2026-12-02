@@ -18,11 +18,11 @@ var taggedIPv6Literal = regexp.MustCompile(`(?i)@\[IPv6:[^\[\]]+\]`)
 // Valid reports whether address is a bare mailbox, without header syntax outside it.
 func Valid(address string) bool {
 	if strings.HasPrefix(address, `"`) {
-		span := leadingQuotedLocal.FindStringIndex(address)
-		if span == nil {
+		quotedPrefix := leadingQuotedLocal.FindString(address)
+		if quotedPrefix == "" {
 			return false
 		}
-		local := address[1 : span[1]-2]
+		local := quotedPrefix[1 : len(quotedPrefix)-2]
 		if !utf8.ValidString(local) {
 			return false
 		}
@@ -38,7 +38,7 @@ func Valid(address string) bool {
 			}
 		}
 		// Go's parser unquotes the local part and rejects an empty one.
-		address = "x@" + address[span[1]:]
+		address = "x@" + address[len(quotedPrefix):]
 	}
 	// Go's parser accepts IP literals without the SMTP IPv6 tag.
 	if local, domain, ok := strings.Cut(address, "@["); ok {
