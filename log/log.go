@@ -37,8 +37,8 @@ func resolveConfig(configs []Config) Config {
 func New(configs ...Config) (*slog.Logger, func() error, error) {
 	cfg := resolveConfig(configs)
 
-	var level slog.Level
-	if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
+	var minLevel slog.Level
+	if err := minLevel.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
 		return nil, nil, fmt.Errorf("log level: %w", err)
 	}
 
@@ -66,7 +66,7 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 		return nil, nil, fmt.Errorf("unknown log output %q", cfg.LogOutput)
 	}
 
-	handlerOptions := &slog.HandlerOptions{Level: level}
+	handlerOptions := &slog.HandlerOptions{Level: minLevel}
 	if normalizedFormat == "json" {
 		return slog.New(slog.NewJSONHandler(output, handlerOptions)), closeOutput, nil
 	}
