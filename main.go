@@ -239,7 +239,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 		w.WriteHeader(http.StatusNoContent)
 	})
 
-	mux.Handle("GET /me", requireUser(users, func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /me", requireUser(users, func(w http.ResponseWriter, r *http.Request) {
 		user := auth.UserFromCtx(r.Context()).(*auth.User)
 		writeJSON(w, http.StatusOK, userIDResponse{ID: user.ID})
 	}))
