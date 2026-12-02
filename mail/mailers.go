@@ -59,8 +59,9 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 		return errors.New("SMTP host is required")
 	}
 
-	var d net.Dialer
-	conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(s.Host, strconv.Itoa(s.Port)))
+	address := net.JoinHostPort(s.Host, strconv.Itoa(s.Port))
+	var dialer net.Dialer
+	conn, err := dialer.DialContext(ctx, "tcp", address)
 	if err != nil {
 		return fmt.Errorf("dial: %w", err)
 	}
