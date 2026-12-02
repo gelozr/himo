@@ -8,8 +8,9 @@ import (
 )
 
 func TestNew_JSONFile(t *testing.T) {
+	const level = "DEBUG"
 	path := filepath.Join(t.TempDir(), "sub", "app.log")
-	logger, closeFn, err := New(Config{LogLevel: "DEBUG", LogFormat: "JSON", LogOutput: "file", LogPath: path})
+	logger, closeFn, err := New(Config{LogLevel: level, LogFormat: "JSON", LogOutput: "file", LogPath: path})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,8 +32,8 @@ func TestNew_JSONFile(t *testing.T) {
 	if got := record["msg"]; got != message {
 		t.Errorf("message = %#v, want %q", got, message)
 	}
-	if got := record["level"]; got != "DEBUG" {
-		t.Errorf("level = %#v, want %q", got, "DEBUG")
+	if got := record["level"]; got != level {
+		t.Errorf("level = %#v, want %q", got, level)
 	}
 }
 
