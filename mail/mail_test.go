@@ -209,8 +209,7 @@ func fakeSMTP(t *testing.T, silent bool, extensions ...string) (*SMTPMailer, <-c
 				_ = tp.PrintfLine("250 %s", reply)
 			case line == "DATA":
 				_ = tp.PrintfLine("354 go ahead")
-				data, _ := tp.ReadDotBytes()
-				msg.data = string(data)
+				msg.data, _ = tp.ReadDotBytes()
 				_ = tp.PrintfLine("250 ok")
 			case line == "QUIT":
 				_ = tp.PrintfLine("221 bye")
@@ -228,7 +227,7 @@ func fakeSMTP(t *testing.T, silent bool, extensions ...string) (*SMTPMailer, <-c
 
 type smtpMessage struct {
 	envelope []string
-	data     string
+	data     []byte
 }
 
 func TestSMTPMailer_Send(t *testing.T) {
@@ -236,7 +235,7 @@ func TestSMTPMailer_Send(t *testing.T) {
 	if err := mailer.Send(context.Background(), testMessage()); err != nil {
 		t.Fatal(err)
 	}
-	if msg := <-got; !strings.Contains(msg.data, "Subject:") {
+	if msg := <-got; !bytes.Contains(msg.data, []byte("Subject:")) {
 		t.Errorf("server got %q", msg.data)
 	}
 }
@@ -316,7 +315,7 @@ func TestSMTPMailer_SendQuotedMailboxes(t *testing.T) {
 	if !slices.Equal(msg.envelope, want) {
 		t.Errorf("envelope = %q, want %q", msg.envelope, want)
 	}
-	parsed, err := mail.ReadMessage(strings.NewReader(msg.data))
+	parsed, err := mail.ReadMessage(bytes.NewReader(msg.data))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -348,7 +347,7 @@ func TestSMTPMailer_SendIPv6AddressLiterals(t *testing.T) {
 	if !slices.Equal(msg.envelope, want) {
 		t.Errorf("envelope = %q, want %q", msg.envelope, want)
 	}
-	parsed, err := mail.ReadMessage(strings.NewReader(msg.data))
+	parsed, err := mail.ReadMessage(bytes.NewReader(msg.data))
 	if err != nil {
 		t.Fatal(err)
 	}
