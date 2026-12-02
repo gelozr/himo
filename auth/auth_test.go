@@ -442,11 +442,13 @@ func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context,
 		name         string
 		userProvider auth.UserProvider[any, any]
 		wantErr      bool
+		wantErrorIs  error
 	}{
 		{
 			name:         "unsupported",
 			userProvider: &MockUserProvider{},
 			wantErr:      true,
+			wantErrorIs:  auth.ErrRegisterUserNotSupported,
 		},
 		{
 			name:         "failed",
@@ -473,8 +475,8 @@ func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context,
 				t.Errorf("RegisterUser() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if tt.name == "unsupported" && !errors.Is(err, auth.ErrRegisterUserNotSupported) {
-				t.Errorf("RegisterUser() expected error = %v, got %v", auth.ErrRegisterUserNotSupported, err)
+			if tt.wantErrorIs != nil && !errors.Is(err, tt.wantErrorIs) {
+				t.Errorf("RegisterUser() expected error = %v, got %v", tt.wantErrorIs, err)
 			}
 
 			if err == nil && usr != registeredUser {
