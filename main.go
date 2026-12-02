@@ -61,6 +61,10 @@ type userRegistered struct {
 	Email string
 }
 
+type userIDResponse struct {
+	ID string `json:"id"`
+}
+
 type tokenResponse struct {
 	Token any `json:"token"`
 }
@@ -183,7 +187,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 		if err := registered.Publish(r.Context(), userRegistered{ID: user.ID, Email: user.Email}); err != nil {
 			logger.ErrorContext(r.Context(), "publish user registered", "err", err)
 		}
-		writeJSON(w, http.StatusCreated, map[string]string{"id": user.ID})
+		writeJSON(w, http.StatusCreated, userIDResponse{ID: user.ID})
 	})
 
 	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
@@ -237,7 +241,7 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 
 	mux.Handle("GET /me", requireUser(users, func(w http.ResponseWriter, r *http.Request) {
 		user := auth.UserFromCtx(r.Context()).(*auth.User)
-		writeJSON(w, http.StatusOK, map[string]string{"id": user.ID})
+		writeJSON(w, http.StatusOK, userIDResponse{ID: user.ID})
 	}))
 
 	return mux
