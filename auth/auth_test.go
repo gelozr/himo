@@ -324,29 +324,19 @@ func Test_RegisterHandler(t *testing.T) {
 }
 
 func testMustHandler(t *testing.T, handlerName string, mustHandler func(string) auth.AnyHandler) {
-	tests := []struct {
-		name    string
-		handler string
-		panics  bool
-	}{
-		{name: "valid", handler: handlerName, panics: false},
-		{name: "panic on not found", handler: "not found handler", panics: true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			if tt.panics {
-				defer func() {
-					if r := recover(); r == nil {
-						t.Errorf("expected panic for handler not found")
-					}
-				}()
+	t.Run("valid", func(t *testing.T) {
+		t.Parallel()
+		mustHandler(handlerName)
+	})
+	t.Run("panic on not found", func(t *testing.T) {
+		t.Parallel()
+		defer func() {
+			if recover() == nil {
+				t.Errorf("expected panic for handler not found")
 			}
-
-			mustHandler(tt.handler)
-		})
-	}
+		}()
+		mustHandler("not found handler")
+	})
 }
 
 func TestManager_MustHandler(t *testing.T) {
