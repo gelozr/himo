@@ -65,11 +65,11 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if _, err := r.getLocked(name); err != nil {
-		return err
+	_, err := r.getLocked(name)
+	if err == nil {
+		r.defaultName = name
 	}
-	r.defaultName = name
-	return nil
+	return err
 }
 
 func (r *Registry[K, V]) getLocked(name K) (V, error) {
