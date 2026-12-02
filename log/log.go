@@ -73,14 +73,14 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 	return slog.New(slog.NewTextHandler(output, opts)), closeOutput, nil
 }
 
-func openLogFile(path string) (*os.File, error) {
+func openLogFile(rawPath string) (*os.File, error) {
 	// Keep intermediate directories before .. so the original path can be opened.
-	if parent, _ := filepath.Split(path); parent != "" {
+	if parent, _ := filepath.Split(rawPath); parent != "" {
 		if err := os.MkdirAll(parent, 0o750); err != nil {
 			return nil, fmt.Errorf("create output dir: %w", err)
 		}
 	}
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	file, err := os.OpenFile(rawPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("open output file: %w", err)
 	}
