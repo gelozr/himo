@@ -48,10 +48,10 @@ func (broker *Broker) Publish(ctx context.Context, event any) error {
 	}
 
 	broker.mu.RLock()
-	bus, ok := broker.buses[eventType]
+	bus, registered := broker.buses[eventType]
 	broker.mu.RUnlock()
 
-	if !ok {
+	if !registered {
 		return fmt.Errorf("event bus [%s] not found", eventType)
 	}
 
