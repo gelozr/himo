@@ -424,20 +424,21 @@ func TestSMTPMailer_SendHonoursContext(t *testing.T) {
 }
 
 func TestManager(t *testing.T) {
+	const fakeDriver Driver = "fake"
 	m := NewManager(Config{})
 	fake := mailerFunc(func(context.Context, *Message) error { return nil })
 
-	if err := m.RegisterDriver("fake", fake); err != nil {
-		t.Fatal(err)
+	if err := m.RegisterDriver(fakeDriver, fake); err != nil {
+		t.Fatalf("RegisterDriver(%q) = %v", fakeDriver, err)
 	}
-	if err := m.RegisterDriver("fake", fake); err == nil {
+	if err := m.RegisterDriver(fakeDriver, fake); err == nil {
 		t.Error("expected duplicate driver error")
 	}
 	if err := m.SetDefaultDriver("missing"); !errors.Is(err, ErrMailerNotFound) {
 		t.Errorf("SetDefaultDriver(missing) = %v, want ErrMailerNotFound", err)
 	}
-	if err := m.SetDefaultDriver("fake"); err != nil {
-		t.Fatal(err)
+	if err := m.SetDefaultDriver(fakeDriver); err != nil {
+		t.Fatalf("SetDefaultDriver(%q) = %v", fakeDriver, err)
 	}
 	if err := m.Send(context.Background(), testMessage()); err != nil {
 		t.Error(err)
