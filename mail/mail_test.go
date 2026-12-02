@@ -253,13 +253,14 @@ func TestSMTPMailer_RejectsEmptyHost(t *testing.T) {
 
 func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		from       string
-		to         string
-		extensions []string
+		name              string
+		from              string
+		to                string
+		extensions        []string
+		wantSMTPUTF8Error bool
 	}{
-		{name: "sender", from: "fröm@example.com", to: "to@example.com"},
-		{name: "second recipient", from: "from@example.com", to: "tö@example.com"},
+		{name: "sender", from: "fröm@example.com", to: "to@example.com", wantSMTPUTF8Error: true},
+		{name: "second recipient", from: "from@example.com", to: "tö@example.com", wantSMTPUTF8Error: true},
 		{name: "extension advertised", from: "fröm@example.com", to: "tö@example.com", extensions: []string{"SMTPUTF8", "8BITMIME"}},
 		{name: "quoted local parts", from: `"fröm desk"@example.com`, to: `"受 付"@example.com`, extensions: []string{"SMTPUTF8", "8BITMIME"}},
 	} {
@@ -270,7 +271,7 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 			m.To = append(m.To, Address{Address: tc.to})
 
 			err := mailer.Send(t.Context(), m)
-			if len(tc.extensions) == 0 {
+			if tc.wantSMTPUTF8Error {
 				if err == nil || !strings.Contains(err.Error(), "SMTPUTF8") {
 					t.Fatalf("Send() = %v, want an SMTPUTF8 error", err)
 				}
