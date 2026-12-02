@@ -297,6 +297,19 @@ func assertMockCheck(t *testing.T, check func(string, string) (bool, error), moc
 
 func TestManager_Check(t *testing.T) {
 	manager := hash.New()
+	testMockChecks(t, manager.Check, func(t *testing.T, hasher *mockHasher) {
+		if err := manager.Extend("mock", hasher); err != nil {
+			t.Fatalf("Extend() error = %v, want nil", err)
+		}
+
+		if err := manager.SetDefault("mock"); err != nil {
+			t.Fatalf("SetDefault() error = %v, want nil", err)
+		}
+	})
+}
+
+func testMockChecks(t *testing.T, check func(string, string) (bool, error), setup func(*testing.T, *mockHasher)) {
+	t.Helper()
 
 	tests := []struct {
 		name          string
@@ -323,15 +336,8 @@ func TestManager_Check(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := manager.Extend("mock", tt.hasher); err != nil {
-				t.Fatalf("Extend() error = %v, want nil", err)
-			}
-
-			if err := manager.SetDefault("mock"); err != nil {
-				t.Fatalf("SetDefault() error = %v, want nil", err)
-			}
-
-			assertMockCheck(t, manager.Check, tt.hasher, tt.password, tt.hashed, tt.expectedCheck)
+			setup(t, tt.hasher)
+			assertMockCheck(t, check, tt.hasher, tt.password, tt.hashed, tt.expectedCheck)
 		})
 	}
 }
@@ -392,36 +398,7 @@ func TestHash(t *testing.T) {
 }
 
 func TestCheck(t *testing.T) {
-	tests := []struct {
-		name          string
-		password      string
-		hashed        string
-		expectedCheck bool
-		hasher        *mockHasher
-	}{
-		{
-			name:          "check success",
-			password:      "123456",
-			hashed:        "mock:123456",
-			expectedCheck: true,
-			hasher:        &mockHasher{},
-		},
-		{
-			name:          "check failed",
-			password:      "wrong password",
-			hashed:        "mock:123456",
-			expectedCheck: false,
-			hasher:        &mockHasher{shouldFailCheck: true},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			useFacadeMock(t, tt.hasher)
-
-			assertMockCheck(t, hash.Check, tt.hasher, tt.password, tt.hashed, tt.expectedCheck)
-		})
-	}
+	testMockChecks(t, hash.Check, useFacadeMock)
 }
 
 func TestManager_CheckDetectsMethodFromHash(t *testing.T) {
