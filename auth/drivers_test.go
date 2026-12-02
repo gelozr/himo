@@ -244,17 +244,18 @@ func TestJWTDriver_ParseErrorsAreTyped(t *testing.T) {
 }
 
 func TestMemoryUserProvider_EmailIsCaseInsensitive(t *testing.T) {
+	const email = "A@Example.com"
 	const password = "secret"
 	tooLongPassword := strings.Repeat("a", 73)
 	ctx := t.Context()
 	p := NewMemoryUserProvider()
-	if _, err := p.RegisterUser(ctx, &User{Email: "A@Example.com", Password: password}); err != nil {
+	if _, err := p.RegisterUser(ctx, &User{Email: email, Password: password}); err != nil {
 		t.Fatalf("register original email: %v", err)
 	}
-	if _, err := p.RegisterUser(ctx, &User{Email: "a@example.com", Password: tooLongPassword}); !errors.Is(err, ErrUserAlreadyExists) {
+	if _, err := p.RegisterUser(ctx, &User{Email: strings.ToLower(email), Password: tooLongPassword}); !errors.Is(err, ErrUserAlreadyExists) {
 		t.Errorf("register email with different case: got %v, want ErrUserAlreadyExists", err)
 	}
-	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: "a@EXAMPLE.com", Password: password}); err != nil {
+	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: strings.ToUpper(email), Password: password}); err != nil {
 		t.Errorf("login with different case: %v", err)
 	}
 }
