@@ -317,8 +317,7 @@ func decodeJSONBody(w http.ResponseWriter, r *http.Request, v any) bool {
 	decoder := json.NewDecoder(r.Body)
 	err := decoder.Decode(v)
 	if err == nil {
-		err = decoder.Decode(new(json.RawMessage))
-		if err == io.EOF {
+		if err = decoder.Decode(new(json.RawMessage)); err == io.EOF {
 			return true
 		}
 	}
