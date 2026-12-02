@@ -345,13 +345,13 @@ func foldSubject(line string) string {
 	maxContentLength := maxHeaderLineBytes - len(trailing)
 	for len(content) > maxContentLength {
 		lastWhitespace := strings.LastIndexAny(content[:min(len(content), maxHeaderLineBytes+1)], " \t")
-		cut := len(strings.TrimRight(content[:lastWhitespace+1], " \t"))
-		if cut == 0 {
+		physicalLine := strings.TrimRight(content[:lastWhitespace+1], " \t")
+		if physicalLine == "" {
 			break
 		}
-		folded.WriteString(content[:cut])
+		folded.WriteString(physicalLine)
 		folded.WriteString("\r\n")
-		content = content[cut:]
+		content = content[len(physicalLine):]
 	}
 	return folded.String() + content + trailing
 }
