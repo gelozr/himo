@@ -66,11 +66,11 @@ func New(configs ...Config) (*slog.Logger, func() error, error) {
 		return nil, nil, fmt.Errorf("unknown log output %q", cfg.LogOutput)
 	}
 
-	opts := &slog.HandlerOptions{Level: level}
+	handlerOptions := &slog.HandlerOptions{Level: level}
 	if normalizedFormat == "json" {
-		return slog.New(slog.NewJSONHandler(output, opts)), closeOutput, nil
+		return slog.New(slog.NewJSONHandler(output, handlerOptions)), closeOutput, nil
 	}
-	return slog.New(slog.NewTextHandler(output, opts)), closeOutput, nil
+	return slog.New(slog.NewTextHandler(output, handlerOptions)), closeOutput, nil
 }
 
 func openLogFile(rawPath string) (*os.File, error) {
