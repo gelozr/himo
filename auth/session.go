@@ -83,8 +83,8 @@ func (m *MemorySessionDriver) Validate(_ context.Context, proof any) (Verified[a
 
 // Login generates a new session ID for the given user and stores it in memory.
 func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error) {
-	usr, ok := user.(*User)
-	if !ok || usr == nil || usr.ID == "" {
+	sessionUser, ok := user.(*User)
+	if !ok || sessionUser == nil || sessionUser.ID == "" {
 		return "", ErrInvalidUser
 	}
 
@@ -104,7 +104,7 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 		m.sessions = make(map[string]session)
 	}
 	sessionID := uuid.NewString()
-	m.sessions[sessionID] = session{userID: usr.ID, expiresAt: now.Add(sessionTTL)}
+	m.sessions[sessionID] = session{userID: sessionUser.ID, expiresAt: now.Add(sessionTTL)}
 
 	return sessionID, nil
 }
