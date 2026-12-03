@@ -12,10 +12,11 @@ import (
 const quotedLocalPattern = `"(?:[^"\\]|\\.)*"@`
 
 const ipv6Tag = "IPv6"
+const taggedIPv6Prefix = "@[" + ipv6Tag + ":"
 
 var quotedLocal = regexp.MustCompile(quotedLocalPattern)
 var leadingQuotedLocal = regexp.MustCompile(`^` + quotedLocalPattern)
-var taggedIPv6Literal = regexp.MustCompile(`(?i)@\[` + ipv6Tag + `:[^\[\]]+\]`)
+var taggedIPv6Literal = regexp.MustCompile(`(?i)` + regexp.QuoteMeta(taggedIPv6Prefix) + `[^\[\]]+\]`)
 
 // Valid reports whether address is a bare mailbox, without header syntax outside it.
 func Valid(address string) bool {
@@ -68,7 +69,7 @@ func ParseAddress(value string) (*mail.Address, error) {
 	for _, span := range taggedIPv6Literal.FindAllStringIndex(value, -1) {
 		start, end := span[0], span[1]
 		taggedLiteral := value[start:end]
-		untaggedLiteral := "@[" + taggedLiteral[len("@["+ipv6Tag+":"):]
+		untaggedLiteral := "@[" + taggedLiteral[len(taggedIPv6Prefix):]
 		candidate, parseErr := parseAddressWithQuotedLocal(value[:start] + untaggedLiteral + value[end:])
 		if parseErr != nil {
 			continue
