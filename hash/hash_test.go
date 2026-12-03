@@ -269,14 +269,14 @@ func TestManager_Hash(t *testing.T) {
 func testMockHashes(t *testing.T, hashPassword func(string) (string, error), setup func(*testing.T, *mockHasher)) {
 	t.Helper()
 
-	password := "123456"
+	const password = "123456"
 
 	tests := []struct {
 		name         string
 		expectedHash string
 		hasher       *mockHasher
 	}{
-		{name: "hash success", expectedHash: "mock:123456", hasher: &mockHasher{}},
+		{name: "hash success", expectedHash: "mock:" + password, hasher: &mockHasher{}},
 		{name: "hash failed", expectedHash: "", hasher: &mockHasher{shouldFailHash: true}},
 	}
 
