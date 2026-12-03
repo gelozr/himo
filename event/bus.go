@@ -38,26 +38,26 @@ func (b *Bus[T]) Subscribe(handler Handler[T]) {
 // The default wrapper runs the handler in a goroutine and logs errors and panics with slog's default logger.
 func (b *Bus[T]) SubscribeAsync(handler Handler[T]) {
 	b.mu.RLock()
-	wrap := b.asyncWrapper
+	wrapper := b.asyncWrapper
 	b.mu.RUnlock()
 
-	if wrap == nil {
-		wrap = b.wrapInGoroutine
+	if wrapper == nil {
+		wrapper = b.wrapInGoroutine
 	}
-	b.Subscribe(wrap(handler))
+	b.Subscribe(wrapper(handler))
 }
 
 // SetAsyncHandler replaces how SubscribeAsync wraps handlers (e.g. a worker pool,
 // or a synchronous wrapper in tests). It only affects later subscriptions.
 // The wrapper runs during subscription and must be safe for concurrent calls.
-func (b *Bus[T]) SetAsyncHandler(wrap func(Handler[T]) Handler[T]) error {
-	if wrap == nil {
+func (b *Bus[T]) SetAsyncHandler(wrapper func(Handler[T]) Handler[T]) error {
+	if wrapper == nil {
 		return errors.New("nil async handler")
 	}
 
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.asyncWrapper = wrap
+	b.asyncWrapper = wrapper
 
 	return nil
 }
