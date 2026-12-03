@@ -207,17 +207,17 @@ func fakeSMTP(t *testing.T, silent bool, extensions ...string) (*SMTPMailer, <-c
 					reply = extension
 				}
 				_ = tp.PrintfLine("250 %s", reply)
+				continue
 			case line == "DATA":
 				_ = tp.PrintfLine("354 go ahead")
 				msg.data, _ = tp.ReadDotBytes()
-				_ = tp.PrintfLine("250 ok")
 			case line == "QUIT":
 				_ = tp.PrintfLine("221 bye")
 				return
 			default:
 				msg.envelope = append(msg.envelope, line)
-				_ = tp.PrintfLine("250 ok")
 			}
+			_ = tp.PrintfLine("250 ok")
 		}
 	}()
 
