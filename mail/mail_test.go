@@ -256,20 +256,20 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 	for _, tc := range []struct {
 		name              string
 		from              string
-		to                string
+		secondRecipient   string
 		extensions        []string
 		wantSMTPUTF8Error bool
 	}{
-		{name: "sender", from: "fröm@example.com", to: "to@example.com", wantSMTPUTF8Error: true},
-		{name: "second recipient", from: "from@example.com", to: "tö@example.com", wantSMTPUTF8Error: true},
-		{name: "extension advertised", from: "fröm@example.com", to: "tö@example.com", extensions: smtpUTF8Extensions},
-		{name: "quoted local parts", from: `"fröm desk"@example.com`, to: `"受 付"@example.com`, extensions: smtpUTF8Extensions},
+		{name: "sender", from: "fröm@example.com", secondRecipient: "to@example.com", wantSMTPUTF8Error: true},
+		{name: "second recipient", from: "from@example.com", secondRecipient: "tö@example.com", wantSMTPUTF8Error: true},
+		{name: "extension advertised", from: "fröm@example.com", secondRecipient: "tö@example.com", extensions: smtpUTF8Extensions},
+		{name: "quoted local parts", from: `"fröm desk"@example.com`, secondRecipient: `"受 付"@example.com`, extensions: smtpUTF8Extensions},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			mailer, got := fakeSMTP(t, false, tc.extensions...)
 			m := testMessage()
 			m.From.Address = tc.from
-			m.To = append(m.To, Address{Address: tc.to})
+			m.To = append(m.To, Address{Address: tc.secondRecipient})
 
 			err := mailer.Send(t.Context(), m)
 			if tc.wantSMTPUTF8Error {
@@ -288,7 +288,7 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 			want := []string{
 				"MAIL FROM:<" + tc.from + "> BODY=8BITMIME SMTPUTF8",
 				"RCPT TO:<" + m.To[0].Address + ">",
-				"RCPT TO:<" + tc.to + ">",
+				"RCPT TO:<" + tc.secondRecipient + ">",
 			}
 			if !slices.Equal(msg.envelope, want) {
 				t.Errorf("envelope = %q, want %q", msg.envelope, want)
