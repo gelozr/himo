@@ -174,21 +174,21 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		message         bytes.Buffer
 		oversizedHeader string
 	)
-	writeHeader := func(k, v string) {
+	writeHeader := func(name, value string) {
 		if oversizedHeader != "" {
 			return
 		}
-		line := k + ": " + v
-		if k == "Subject" {
-			if encoded := mime.QEncoding.Encode("utf-8", v); encoded != v {
-				line = k + ": " + foldEncodedWords(encoded)
+		line := name + ": " + value
+		if name == "Subject" {
+			if encoded := mime.QEncoding.Encode("utf-8", value); encoded != value {
+				line = name + ": " + foldEncodedWords(encoded)
 			} else if len(line) > maxHeaderLineBytes {
 				line = foldSubject(line)
 			}
 		}
 		for physicalLine := range strings.SplitSeq(line, "\r\n") {
 			if len(physicalLine) > maxHeaderLineBytes {
-				oversizedHeader = k
+				oversizedHeader = name
 				return
 			}
 		}
@@ -201,9 +201,9 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 	writeHeader("Subject", m.Subject)
 	writeHeader("From", formatAddress(m.From))
 	writeHeader("To", strings.Join(formattedRecipients, ",\r\n "))
-	for _, k := range slices.Sorted(maps.Keys(m.Headers)) {
-		encoded := mime.QEncoding.Encode("utf-8", m.Headers[k])
-		writeHeader(textproto.CanonicalMIMEHeaderKey(k), foldEncodedWords(encoded))
+	for _, name := range slices.Sorted(maps.Keys(m.Headers)) {
+		encoded := mime.QEncoding.Encode("utf-8", m.Headers[name])
+		writeHeader(textproto.CanonicalMIMEHeaderKey(name), foldEncodedWords(encoded))
 	}
 	writeHeader("Content-Type", "multipart/alternative; boundary="+boundary)
 	if oversizedHeader != "" {
