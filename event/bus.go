@@ -74,13 +74,13 @@ func (b *Bus[T]) Publish(ctx context.Context, evt any) error {
 	handlerSnapshot := b.handlers
 	b.mu.RUnlock()
 
-	var errs []error
+	var handlerErrors []error
 	for _, handle := range handlerSnapshot {
 		if err := handle(ctx, typedEvent); err != nil {
-			errs = append(errs, err)
+			handlerErrors = append(handlerErrors, err)
 		}
 	}
-	return errors.Join(errs...)
+	return errors.Join(handlerErrors...)
 }
 
 // Wait blocks until the async handlers started so far have returned. Call it on shutdown.
