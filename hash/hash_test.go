@@ -132,8 +132,8 @@ func assertMissingHasherPanic(t *testing.T) {
 	t.Helper()
 
 	recovered := recover()
-	err, ok := recovered.(error)
-	if !ok || !errors.Is(err, hash.ErrHasherNotFound) {
+	err, _ := recovered.(error)
+	if !errors.Is(err, hash.ErrHasherNotFound) {
 		t.Errorf("MustHasher() panic = %v, want ErrHasherNotFound", recovered)
 	}
 }
