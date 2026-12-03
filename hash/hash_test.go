@@ -309,24 +309,23 @@ func TestManager_Check(t *testing.T) {
 func testMockChecks(t *testing.T, check func(string, string) (bool, error), setup func(*testing.T, *mockHasher)) {
 	t.Helper()
 
+	const hashed = "mock:123456"
+
 	tests := []struct {
 		name          string
 		password      string
-		hashed        string
 		expectedCheck bool
 		hasher        *mockHasher
 	}{
 		{
 			name:          "check success",
 			password:      "123456",
-			hashed:        "mock:123456",
 			expectedCheck: true,
 			hasher:        &mockHasher{},
 		},
 		{
 			name:          "check failed",
 			password:      "wrong password",
-			hashed:        "mock:123456",
 			expectedCheck: false,
 			hasher:        &mockHasher{shouldFailCheck: true},
 		},
@@ -335,7 +334,7 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			setup(t, tt.hasher)
-			assertMockCheck(t, check, tt.hasher, tt.password, tt.hashed, tt.expectedCheck)
+			assertMockCheck(t, check, tt.hasher, tt.password, hashed, tt.expectedCheck)
 		})
 	}
 }
