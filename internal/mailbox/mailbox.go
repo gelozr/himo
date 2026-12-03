@@ -12,7 +12,8 @@ import (
 const quotedLocalPattern = `"(?:[^"\\]|\\.)*"@`
 
 const ipv6Tag = "IPv6"
-const taggedIPv6Prefix = "@[" + ipv6Tag + ":"
+const addressLiteralPrefix = "@["
+const taggedIPv6Prefix = addressLiteralPrefix + ipv6Tag + ":"
 
 var quotedLocal = regexp.MustCompile(quotedLocalPattern)
 var leadingQuotedLocal = regexp.MustCompile(`^` + quotedLocalPattern)
@@ -29,12 +30,12 @@ func Valid(address string) bool {
 		address = "x@" + address[len(quotedPrefix):]
 	}
 	// Go's parser accepts IP literals without the SMTP IPv6 tag.
-	if local, domain, ok := strings.Cut(address, "@["); ok {
+	if local, domain, ok := strings.Cut(address, addressLiteralPrefix); ok {
 		if tag, ip, ok := strings.Cut(domain, ":"); ok && strings.EqualFold(tag, ipv6Tag) {
 			if !strings.Contains(ip, ":") {
 				return false
 			}
-			address = local + "@[" + ip
+			address = local + addressLiteralPrefix + ip
 		}
 	}
 	parsed, err := mail.ParseAddress(address)
@@ -69,7 +70,7 @@ func ParseAddress(value string) (*mail.Address, error) {
 	for _, span := range taggedIPv6Literal.FindAllStringIndex(value, -1) {
 		start, end := span[0], span[1]
 		taggedLiteral := value[start:end]
-		untaggedLiteral := "@[" + taggedLiteral[len(taggedIPv6Prefix):]
+		untaggedLiteral := addressLiteralPrefix + taggedLiteral[len(taggedIPv6Prefix):]
 		candidate, parseErr := parseAddressWithQuotedLocal(value[:start] + untaggedLiteral + value[end:])
 		if parseErr != nil {
 			continue
