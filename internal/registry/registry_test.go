@@ -35,11 +35,12 @@ func TestRegistry_AddAndSetDefault(t *testing.T) {
 }
 
 func TestRegistry_SetReplacesEntry(t *testing.T) {
+	const name = "a"
 	r := New[string, int](errNotFound)
-	r.Set("a", 1)
-	r.Set("a", 11)
-	if got := r.MustGet("a"); got != 11 {
-		t.Errorf("MustGet(a) after Set = %d, want 11", got)
+	r.Set(name, 1)
+	r.Set(name, 11)
+	if got := r.MustGet(name); got != 11 {
+		t.Errorf("MustGet(%s) after Set = %d, want 11", name, got)
 	}
 }
 
