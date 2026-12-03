@@ -899,14 +899,16 @@ func Test_RefreshToken(t *testing.T) {
 
 func testRevokeToken(t *testing.T, fn func(auth.HandlerOption, context.Context, string) error) {
 	tests := []struct {
-		name    string
-		driver  auth.Validator[any, any]
-		wantErr bool
+		name        string
+		driver      auth.Validator[any, any]
+		wantErr     bool
+		wantErrorIs error
 	}{
 		{
-			name:    "unsupported",
-			driver:  &MockDriver{},
-			wantErr: true,
+			name:        "unsupported",
+			driver:      &MockDriver{},
+			wantErr:     true,
+			wantErrorIs: auth.ErrRevokeTokenNotSupported,
 		},
 		{
 			name:    "failed",
@@ -934,8 +936,8 @@ func testRevokeToken(t *testing.T, fn func(auth.HandlerOption, context.Context, 
 				t.Errorf("RevokeToken() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if tt.name == "unsupported" && !errors.Is(err, auth.ErrRevokeTokenNotSupported) {
-				t.Errorf("RevokeToken() expected error = %v, got %v", auth.ErrRevokeTokenNotSupported, err)
+			if tt.wantErrorIs != nil && !errors.Is(err, tt.wantErrorIs) {
+				t.Errorf("RevokeToken() expected error = %v, got %v", tt.wantErrorIs, err)
 			}
 		})
 	}
