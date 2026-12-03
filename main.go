@@ -160,6 +160,11 @@ func run() error {
 	return shutdownErr
 }
 
+const (
+	missingBearerMessage = "missing bearer token"
+	invalidBearerMessage = "invalid token"
+)
+
 func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 
@@ -213,13 +218,13 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 	mux.HandleFunc("POST /refresh", func(w http.ResponseWriter, r *http.Request) {
 		old, ok := bearerToken(r)
 		if !ok {
-			http.Error(w, "missing bearer token", http.StatusUnauthorized)
+			http.Error(w, missingBearerMessage, http.StatusUnauthorized)
 			return
 		}
 
 		token, err := users.RefreshToken(r.Context(), old)
 		if err != nil {
-			http.Error(w, "invalid token", http.StatusUnauthorized)
+			http.Error(w, invalidBearerMessage, http.StatusUnauthorized)
 			return
 		}
 		writeJSON(w, http.StatusOK, tokenResponse{Token: token})
@@ -228,12 +233,12 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 	mux.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
 		token, ok := bearerToken(r)
 		if !ok {
-			http.Error(w, "missing bearer token", http.StatusUnauthorized)
+			http.Error(w, missingBearerMessage, http.StatusUnauthorized)
 			return
 		}
 
 		if err := users.RevokeToken(r.Context(), token); err != nil {
-			http.Error(w, "invalid token", http.StatusUnauthorized)
+			http.Error(w, invalidBearerMessage, http.StatusUnauthorized)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -254,14 +259,14 @@ func requireUser(users *auth.Manager, next http.HandlerFunc) http.HandlerFunc {
 		token, ok := bearerToken(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", challenge)
-			http.Error(w, "missing bearer token", http.StatusUnauthorized)
+			http.Error(w, missingBearerMessage, http.StatusUnauthorized)
 			return
 		}
 
 		verified, err := users.Validate(r.Context(), token)
 		if err != nil {
 			w.Header().Set("WWW-Authenticate", challenge+`, error="invalid_token"`)
-			http.Error(w, "invalid token", http.StatusUnauthorized)
+			http.Error(w, invalidBearerMessage, http.StatusUnauthorized)
 			return
 		}
 		next(w, r.WithContext(auth.WithUserCtx(r.Context(), verified.User)))
