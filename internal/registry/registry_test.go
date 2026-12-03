@@ -50,14 +50,15 @@ func TestRegistry_SetReplacesEntry(t *testing.T) {
 }
 
 func TestRegistry_MissingLookup(t *testing.T) {
+	const missingName = "missing"
 	r := New[string, int](errNotFound)
 	r.Set("a", 1)
 
-	if _, err := r.Get("missing"); !errors.Is(err, errNotFound) {
-		t.Errorf("Get(missing) = %v, want errNotFound", err)
+	if _, err := r.Get(missingName); !errors.Is(err, errNotFound) {
+		t.Errorf("Get(%s) = %v, want errNotFound", missingName, err)
 	}
-	assertPanics(t, "MustGet(missing)", func() {
-		r.MustGet("missing")
+	assertPanics(t, "MustGet("+missingName+")", func() {
+		r.MustGet(missingName)
 	})
 }
 
