@@ -100,7 +100,7 @@ func (t *JWTTokens) Refresh(ctx context.Context, refreshToken string) (string, e
 	}
 	// Refresh reports expiration as an invalid refresh token.
 	if errors.Is(err, ErrTokenExpired) {
-		return "", fmt.Errorf("%w: %v", ErrInvalidToken, err)
+		err = fmt.Errorf("%w: %v", ErrInvalidToken, err)
 	}
 	return "", err
 }
