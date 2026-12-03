@@ -290,10 +290,10 @@ func welcomeMail() (event.Handler[userRegistered], error) {
 
 	return func(ctx context.Context, e userRegistered) error {
 		// Async handlers get a context without cancellation, so bound the send here.
-		ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		sendCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()
 
-		return mailer.Send(ctx, &mail.Message{
+		return mailer.Send(sendCtx, &mail.Message{
 			From:    from,
 			To:      []mail.Address{{Address: e.Email}},
 			Subject: "Welcome",
