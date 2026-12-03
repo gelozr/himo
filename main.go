@@ -216,18 +216,18 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 	})
 
 	mux.HandleFunc("POST /refresh", func(w http.ResponseWriter, r *http.Request) {
-		old, ok := bearerToken(r)
+		oldToken, ok := bearerToken(r)
 		if !ok {
 			http.Error(w, missingBearerMessage, http.StatusUnauthorized)
 			return
 		}
 
-		token, err := users.RefreshToken(r.Context(), old)
+		newToken, err := users.RefreshToken(r.Context(), oldToken)
 		if err != nil {
 			http.Error(w, invalidBearerMessage, http.StatusUnauthorized)
 			return
 		}
-		writeJSON(w, http.StatusOK, tokenResponse{Token: token})
+		writeJSON(w, http.StatusOK, tokenResponse{Token: newToken})
 	})
 
 	mux.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
