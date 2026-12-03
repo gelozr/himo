@@ -10,7 +10,7 @@ import (
 func TestNew_JSONFile(t *testing.T) {
 	const level = "DEBUG"
 	path := filepath.Join(t.TempDir(), "sub", "app.log")
-	logger, closeFn, err := New(Config{
+	logger, closeLog, err := New(Config{
 		LogLevel:  level,
 		LogFormat: "JSON",
 		LogOutput: "file",
@@ -22,7 +22,7 @@ func TestNew_JSONFile(t *testing.T) {
 
 	const message = "hello"
 	logger.Debug(message, "time", "not a time.Time")
-	if err := closeFn(); err != nil {
+	if err := closeLog(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -46,11 +46,11 @@ func TestNew_FilePathWithParentTraversal(t *testing.T) {
 	const filename = "app.log"
 	dir := t.TempDir()
 	rawPath := filepath.Join(dir, "nested") + "/../" + filename
-	_, closeFn, err := New(Config{LogOutput: "file", LogPath: rawPath})
+	_, closeLog, err := New(Config{LogOutput: "file", LogPath: rawPath})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := closeFn(); err != nil {
+	if err := closeLog(); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, filename)); err != nil {
