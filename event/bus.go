@@ -63,10 +63,10 @@ func (b *Bus[T]) SetAsyncHandler(wrapper func(Handler[T]) Handler[T]) error {
 }
 
 // Publish runs every handler in subscription order and joins their errors.
-func (b *Bus[T]) Publish(ctx context.Context, evt any) error {
-	typedEvent, matchesType := evt.(T)
-	if !matchesType && (evt != nil || b.Type().Kind() != reflect.Interface) {
-		return fmt.Errorf("invalid event type: %T", evt)
+func (b *Bus[T]) Publish(ctx context.Context, event any) error {
+	typedEvent, matchesType := event.(T)
+	if !matchesType && (event != nil || b.Type().Kind() != reflect.Interface) {
+		return fmt.Errorf("invalid event type: %T", event)
 	}
 
 	// No copy needed: handlers are only ever appended, which never writes inside this slice's length.
@@ -95,17 +95,17 @@ func (b *Bus[T]) Type() reflect.Type {
 }
 
 func (b *Bus[T]) wrapInGoroutine(handler Handler[T]) Handler[T] {
-	return func(ctx context.Context, evt T) error {
+	return func(ctx context.Context, event T) error {
 		// The publisher's ctx is often a request that ends before the handler does.
 		handlerCtx := context.WithoutCancel(ctx)
 		b.runningAsyncHandlers.Go(func() {
 			defer func() {
 				if panicValue := recover(); panicValue != nil {
-					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", evt), "panic", panicValue)
+					slog.ErrorContext(handlerCtx, "async event handler panicked", "event", fmt.Sprintf("%T", event), "panic", panicValue)
 				}
 			}()
-			if err := handler(handlerCtx, evt); err != nil {
-				slog.ErrorContext(handlerCtx, "async event handler failed", "event", fmt.Sprintf("%T", evt), "err", err)
+			if err := handler(handlerCtx, event); err != nil {
+				slog.ErrorContext(handlerCtx, "async event handler failed", "event", fmt.Sprintf("%T", event), "err", err)
 			}
 		})
 		return nil
