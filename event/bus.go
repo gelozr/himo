@@ -75,8 +75,8 @@ func (b *Bus[T]) Publish(ctx context.Context, event any) error {
 	b.mu.RUnlock()
 
 	var handlerErrors []error
-	for _, handle := range handlerSnapshot {
-		if err := handle(ctx, typedEvent); err != nil {
+	for _, handler := range handlerSnapshot {
+		if err := handler(ctx, typedEvent); err != nil {
 			handlerErrors = append(handlerErrors, err)
 		}
 	}
