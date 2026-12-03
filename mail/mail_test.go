@@ -252,6 +252,7 @@ func TestSMTPMailer_RejectsEmptyHost(t *testing.T) {
 }
 
 func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
+	smtpUTF8Extensions := []string{"SMTPUTF8", "8BITMIME"}
 	for _, tc := range []struct {
 		name              string
 		from              string
@@ -261,8 +262,8 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 	}{
 		{name: "sender", from: "fröm@example.com", to: "to@example.com", wantSMTPUTF8Error: true},
 		{name: "second recipient", from: "from@example.com", to: "tö@example.com", wantSMTPUTF8Error: true},
-		{name: "extension advertised", from: "fröm@example.com", to: "tö@example.com", extensions: []string{"SMTPUTF8", "8BITMIME"}},
-		{name: "quoted local parts", from: `"fröm desk"@example.com`, to: `"受 付"@example.com`, extensions: []string{"SMTPUTF8", "8BITMIME"}},
+		{name: "extension advertised", from: "fröm@example.com", to: "tö@example.com", extensions: smtpUTF8Extensions},
+		{name: "quoted local parts", from: `"fröm desk"@example.com`, to: `"受 付"@example.com`, extensions: smtpUTF8Extensions},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			mailer, got := fakeSMTP(t, false, tc.extensions...)
