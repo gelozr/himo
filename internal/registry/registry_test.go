@@ -8,29 +8,34 @@ import (
 var errNotFound = errors.New("not found")
 
 func TestRegistry_AddAndSetDefault(t *testing.T) {
+	const (
+		firstName   = "a"
+		secondName  = "b"
+		missingName = "missing"
+	)
 	r := New[string, int](errNotFound)
 
-	if !r.Add("a", 1) {
-		t.Fatal("Add(a) failed")
+	if !r.Add(firstName, 1) {
+		t.Fatalf("Add(%s) failed", firstName)
 	}
-	if !r.Add("b", 2) {
-		t.Fatal("Add(b) failed")
+	if !r.Add(secondName, 2) {
+		t.Fatalf("Add(%s) failed", secondName)
 	}
-	if r.Add("a", 10) {
-		t.Error("Add(a) succeeded twice")
+	if r.Add(firstName, 10) {
+		t.Errorf("Add(%s) succeeded twice", firstName)
 	}
 	if got := r.Default(); got != 1 {
-		t.Errorf("Default after Add(a) and Add(b) = %d, want 1", got)
+		t.Errorf("Default after Add(%s) and Add(%s) = %d, want 1", firstName, secondName, got)
 	}
 
-	if err := r.SetDefault("missing"); !errors.Is(err, errNotFound) {
-		t.Errorf("SetDefault(missing) = %v, want errNotFound", err)
+	if err := r.SetDefault(missingName); !errors.Is(err, errNotFound) {
+		t.Errorf("SetDefault(%s) = %v, want errNotFound", missingName, err)
 	}
-	if err := r.SetDefault("b"); err != nil {
-		t.Fatalf("SetDefault(b) = %v, want nil", err)
+	if err := r.SetDefault(secondName); err != nil {
+		t.Fatalf("SetDefault(%s) = %v, want nil", secondName, err)
 	}
 	if got := r.Default(); got != 2 {
-		t.Errorf("Default after SetDefault(b) = %d, want 2", got)
+		t.Errorf("Default after SetDefault(%s) = %d, want 2", secondName, got)
 	}
 }
 
