@@ -73,19 +73,19 @@ func (g *TokenGuard[C, ID, T]) Verify(ctx context.Context, bearer string) (ID, e
 
 // JWTTokens adapts JWTDriver to TokenProvider. The token is its own refresh token (see JWTDriver.RefreshToken).
 type JWTTokens struct {
-	d *JWTDriver
+	driver *JWTDriver
 }
 
 var _ TokenProvider[string, string] = (*JWTTokens)(nil)
 
-// NewJWTTokens creates a JWTTokens that issues and verifies tokens with d.
-func NewJWTTokens(d *JWTDriver) *JWTTokens {
-	return &JWTTokens{d: d}
+// NewJWTTokens creates a JWTTokens backed by the given driver.
+func NewJWTTokens(driver *JWTDriver) *JWTTokens {
+	return &JWTTokens{driver: driver}
 }
 
 // Issue returns a new JWT for userID.
 func (t *JWTTokens) Issue(ctx context.Context, userID string) (string, error) {
-	tok, err := t.d.IssueToken(ctx, &User{ID: userID})
+	tok, err := t.driver.IssueToken(ctx, &User{ID: userID})
 	if err != nil {
 		return "", err
 	}
@@ -94,7 +94,7 @@ func (t *JWTTokens) Issue(ctx context.Context, userID string) (string, error) {
 
 // Refresh exchanges a valid token for a new one and revokes the old one.
 func (t *JWTTokens) Refresh(ctx context.Context, refreshToken string) (string, error) {
-	tok, err := t.d.RefreshToken(ctx, refreshToken)
+	tok, err := t.driver.RefreshToken(ctx, refreshToken)
 	if err == nil {
 		return tok.(string), nil
 	}
@@ -107,7 +107,7 @@ func (t *JWTTokens) Refresh(ctx context.Context, refreshToken string) (string, e
 
 // Verify returns the user ID of a valid, unrevoked JWT.
 func (t *JWTTokens) Verify(ctx context.Context, bearer string) (string, error) {
-	v, err := t.d.Validate(ctx, bearer)
+	v, err := t.driver.Validate(ctx, bearer)
 	if err != nil {
 		return "", err
 	}
