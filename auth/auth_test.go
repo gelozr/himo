@@ -689,14 +689,16 @@ func Test_Login(t *testing.T) {
 
 func testLogout(t *testing.T, fn func(auth.HandlerOption, context.Context, string) error) {
 	tests := []struct {
-		name    string
-		driver  auth.Validator[any, any]
-		wantErr bool
+		name        string
+		driver      auth.Validator[any, any]
+		wantErr     bool
+		wantErrorIs error
 	}{
 		{
-			name:    "unsupported",
-			driver:  &MockDriver{},
-			wantErr: true,
+			name:        "unsupported",
+			driver:      &MockDriver{},
+			wantErr:     true,
+			wantErrorIs: auth.ErrLogoutNotSupported,
 		},
 		{
 			name:    "failed",
@@ -724,8 +726,8 @@ func testLogout(t *testing.T, fn func(auth.HandlerOption, context.Context, strin
 				t.Errorf("Logout() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if tt.name == "unsupported" && !errors.Is(err, auth.ErrLogoutNotSupported) {
-				t.Errorf("Logout() expected error = %v, got %v", auth.ErrLogoutNotSupported, err)
+			if tt.wantErrorIs != nil && !errors.Is(err, tt.wantErrorIs) {
+				t.Errorf("Logout() expected error = %v, got %v", tt.wantErrorIs, err)
 			}
 		})
 	}
