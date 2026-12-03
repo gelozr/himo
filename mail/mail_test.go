@@ -441,7 +441,7 @@ func TestManager(t *testing.T) {
 	if err := m.SetDefaultDriver(fakeDriver); err != nil {
 		t.Fatalf("SetDefaultDriver(%q) = %v", fakeDriver, err)
 	}
-	if err := m.Send(context.Background(), testMessage()); err != nil {
+	if err := m.Send(t.Context(), testMessage()); err != nil {
 		t.Error(err)
 	}
 }
@@ -461,7 +461,7 @@ func TestManager_ZeroValue(t *testing.T) {
 	if _, err := m.Mailer(SMTP); !errors.Is(err, ErrMailerNotFound) {
 		t.Errorf("Mailer(SMTP) = %v, want ErrMailerNotFound", err)
 	}
-	if err := m.Send(context.Background(), testMessage()); !errors.Is(err, ErrMailerNotFound) {
+	if err := m.Send(t.Context(), testMessage()); !errors.Is(err, ErrMailerNotFound) {
 		t.Errorf("Send() = %v, want ErrMailerNotFound", err)
 	}
 	if err := m.SetDefaultDriver(SMTP); !errors.Is(err, ErrMailerNotFound) {
