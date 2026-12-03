@@ -28,13 +28,18 @@ func testMessage() *Message {
 	}
 }
 
-func TestBuildMessage(t *testing.T) {
-	m := testMessage()
+func buildTestMessage(t *testing.T, m *Message) []byte {
+	t.Helper()
 	raw, err := buildMessage(m, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
+	return raw
+}
 
+func TestBuildMessage(t *testing.T) {
+	m := testMessage()
+	raw := buildTestMessage(t, m)
 	msg, err := mail.ReadMessage(bytes.NewReader(raw))
 	if err != nil {
 		t.Fatalf("not a valid message: %v", err)
@@ -78,10 +83,7 @@ func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
 		m.To[i].Address = fmt.Sprintf("recipient%02d@example.com", i)
 	}
 
-	raw, err := buildMessage(m, time.Now())
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := buildTestMessage(t, m)
 	assertLineLengths(t, raw)
 
 	msg, err := mail.ReadMessage(bytes.NewReader(raw))
@@ -101,10 +103,7 @@ func TestBuildMessage_FoldsLongDisplayNames(t *testing.T) {
 	name := strings.TrimSpace(strings.Repeat("привет ", 60))
 	m.From.Name, m.To[0].Name = name, name
 
-	raw, err := buildMessage(m, time.Now())
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := buildTestMessage(t, m)
 	msg, err := mail.ReadMessage(bytes.NewReader(raw))
 	if err != nil {
 		t.Fatal(err)
@@ -119,10 +118,7 @@ func TestBuildMessage_FoldsLongDisplayNames(t *testing.T) {
 func TestBuildMessage_FoldsLongASCIISubject(t *testing.T) {
 	m := testMessage()
 	m.Subject = strings.Repeat("Status update  \t", 150) + "complete"
-	raw, err := buildMessage(m, time.Now())
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := buildTestMessage(t, m)
 	assertLineLengths(t, raw)
 	_, afterSubject, _ := bytes.Cut(raw, []byte("\r\nSubject: "))
 	subject, _, _ := bytes.Cut(afterSubject, []byte("\r\nFrom: "))
