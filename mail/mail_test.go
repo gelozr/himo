@@ -55,17 +55,17 @@ func TestBuildMessage(t *testing.T) {
 	}
 
 	_, params, _ := mime.ParseMediaType(msg.Header.Get("Content-Type"))
-	mr := multipart.NewReader(msg.Body, params["boundary"])
-	part, err := mr.NextPart() // decodes quoted-printable
+	reader := multipart.NewReader(msg.Body, params["boundary"])
+	textPart, err := reader.NextPart() // decodes quoted-printable
 	if err != nil {
 		t.Fatal(err)
 	}
-	text, err := io.ReadAll(part)
+	textBody, err := io.ReadAll(textPart)
 	if err != nil {
 		t.Fatalf("read text body: %v", err)
 	}
-	if string(text) != m.Text {
-		t.Errorf("text body = %q", text)
+	if string(textBody) != m.Text {
+		t.Errorf("text body = %q", textBody)
 	}
 }
 
