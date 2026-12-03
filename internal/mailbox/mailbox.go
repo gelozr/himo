@@ -111,10 +111,11 @@ func parseAddressWithQuotedLocal(value string) (*mail.Address, error) {
 		if !ok {
 			continue
 		}
-		withProbe.Address = value[start:end] + domain
-		if !Valid(withProbe.Address) {
-			return nil, fmt.Errorf("invalid address %q", withProbe.Address)
+		restoredAddress := value[start:end] + domain
+		if !Valid(restoredAddress) {
+			return nil, fmt.Errorf("invalid address %q", restoredAddress)
 		}
+		withProbe.Address = restoredAddress
 		return withProbe, nil
 	}
 	return parsed, err
