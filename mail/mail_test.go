@@ -232,7 +232,7 @@ type smtpMessage struct {
 
 func TestSMTPMailer_Send(t *testing.T) {
 	mailer, got := fakeSMTP(t, false)
-	if err := mailer.Send(context.Background(), testMessage()); err != nil {
+	if err := mailer.Send(t.Context(), testMessage()); err != nil {
 		t.Fatal(err)
 	}
 	if msg := <-got; !bytes.Contains(msg.data, []byte("Subject:")) {
@@ -416,7 +416,7 @@ func TestBuildMessage_AcceptsSMTPDomainLabels(t *testing.T) {
 
 func TestSMTPMailer_SendHonoursContext(t *testing.T) {
 	mailer, _ := fakeSMTP(t, true)
-	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
 	defer cancel()
 
 	if err := mailer.Send(ctx, testMessage()); !errors.Is(err, context.DeadlineExceeded) {
