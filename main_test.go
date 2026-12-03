@@ -111,8 +111,8 @@ func TestDecodeRejectsOversizeBody(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, "/register", strings.NewReader(body))
 			w := httptest.NewRecorder()
-			if decodeJSONBody(w, r, new(credentials)) || w.Code != http.StatusRequestEntityTooLarge {
-				t.Fatalf("decodeJSONBody returned status %d, want %d", w.Code, http.StatusRequestEntityTooLarge)
+			if accepted := decodeJSONBody(w, r, new(credentials)); accepted || w.Code != http.StatusRequestEntityTooLarge {
+				t.Fatalf("decodeJSONBody() returned %t with status %d, want false with status %d", accepted, w.Code, http.StatusRequestEntityTooLarge)
 			}
 		})
 	}
