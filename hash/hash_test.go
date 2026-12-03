@@ -54,6 +54,8 @@ func TestArgon2IDHasher_RoundTrip(t *testing.T) {
 	assertRoundTrip(t, hash.Argon2IDHasher{}, "123456")
 }
 
+const mockMethod hash.Method = "mock"
+
 type mockHasher struct {
 	shouldFailHash  bool
 	shouldFailCheck bool
@@ -250,10 +252,10 @@ func useManagerMock(manager *hash.Manager) func(*testing.T, *mockHasher) {
 	return func(t *testing.T, hasher *mockHasher) {
 		t.Helper()
 
-		if err := manager.Extend("mock", hasher); err != nil {
+		if err := manager.Extend(mockMethod, hasher); err != nil {
 			t.Fatalf("Extend() error = %v, want nil", err)
 		}
-		if err := manager.SetDefault("mock"); err != nil {
+		if err := manager.SetDefault(mockMethod); err != nil {
 			t.Fatalf("SetDefault() error = %v, want nil", err)
 		}
 	}
@@ -369,10 +371,10 @@ func TestHashAndCheck_WithSelectedBuiltinHasher(t *testing.T) {
 func useFacadeMock(t *testing.T, hasher *mockHasher) {
 	t.Helper()
 
-	if err := hash.Extend("mock", hasher); err != nil {
+	if err := hash.Extend(mockMethod, hasher); err != nil {
 		t.Fatalf("Extend() error = %v, want nil", err)
 	}
-	if err := hash.SetDefault("mock"); err != nil {
+	if err := hash.SetDefault(mockMethod); err != nil {
 		t.Fatalf("SetDefault() error = %v, want nil", err)
 	}
 
