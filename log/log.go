@@ -20,16 +20,16 @@ type Config struct {
 }
 
 func resolveConfig(configs []Config) Config {
-	var cfg Config
+	var firstConfig Config
 	if len(configs) > 0 {
-		cfg = configs[0]
+		firstConfig = configs[0]
 	}
 
 	return Config{
-		LogLevel:  cmp.Or(cfg.LogLevel, "info"),
-		LogFormat: cmp.Or(cfg.LogFormat, "text"),
-		LogPath:   cmp.Or(cfg.LogPath, "./log/app.log"),
-		LogOutput: cmp.Or(cfg.LogOutput, "stdout"),
+		LogLevel:  cmp.Or(firstConfig.LogLevel, "info"),
+		LogFormat: cmp.Or(firstConfig.LogFormat, "text"),
+		LogPath:   cmp.Or(firstConfig.LogPath, "./log/app.log"),
+		LogOutput: cmp.Or(firstConfig.LogOutput, "stdout"),
 	}
 }
 
