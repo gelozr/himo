@@ -77,8 +77,9 @@ func ParseAddress(value string) (*mail.Address, error) {
 		if !ok {
 			continue
 		}
-		candidate.Address = local + taggedLiteral
-		if Valid(candidate.Address) {
+		restoredAddress := local + taggedLiteral
+		if Valid(restoredAddress) {
+			candidate.Address = restoredAddress
 			return candidate, nil
 		}
 	}
