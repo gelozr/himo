@@ -120,7 +120,7 @@ func TestDecodeRejectsOversizeBody(t *testing.T) {
 
 func TestMailFrom(t *testing.T) {
 	for _, tc := range []struct {
-		value, name, address string
+		value, wantName, wantAddress string
 	}{
 		{`noreply@example.com`, "himo", `noreply@example.com`},
 		{`Welcome Team <noreply@example.com>`, "Welcome Team", `noreply@example.com`},
@@ -139,8 +139,8 @@ func TestMailFrom(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if from.Name != tc.name || from.Address != tc.address {
-				t.Errorf("MAIL_FROM = %#v, want name %q and address %q", from, tc.name, tc.address)
+			if from.Name != tc.wantName || from.Address != tc.wantAddress {
+				t.Errorf("MAIL_FROM = %#v, want name %q and address %q", from, tc.wantName, tc.wantAddress)
 			}
 		})
 	}
