@@ -24,7 +24,7 @@ func TestBroker_ZeroValue(t *testing.T) {
 
 func TestBroker_RoutesByType(t *testing.T) {
 	const userID = "1"
-	ctx := context.Background()
+	ctx := t.Context()
 	broker := NewBroker()
 	bus := NewBus[userCreated]()
 	broker.RegisterBus(bus)
