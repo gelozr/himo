@@ -507,29 +507,21 @@ func Test_RegisterUser(t *testing.T) {
 
 func testAuthenticate(t *testing.T, fn func(auth.HandlerOption, context.Context, string) (any, error)) {
 	tests := []struct {
-		name         string
-		userProvider *MockUserProvider
-		wantErr      bool
+		name    string
+		wantErr bool
 	}{
-		{
-			name:         "failed authenticate",
-			userProvider: &MockUserProvider{shouldFailCredentials: true, user: &MockUser{}},
-			wantErr:      true,
-		},
-		{
-			name:         "success authenticate",
-			userProvider: &MockUserProvider{user: &MockUser{}},
-			wantErr:      false,
-		},
+		{name: "failed authenticate", wantErr: true},
+		{name: "success authenticate"},
 	}
 
 	ctx := context.Background()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			u, err := fn(auth.HandlerOption{UserProvider: tt.userProvider, Driver: &MockDriver{}}, ctx, "creds")
+			provider := &MockUserProvider{shouldFailCredentials: tt.wantErr, user: &MockUser{}}
+			u, err := fn(auth.HandlerOption{UserProvider: provider, Driver: &MockDriver{}}, ctx, "creds")
 
-			if !tt.userProvider.findByCredentialsCalled {
+			if !provider.findByCredentialsCalled {
 				t.Errorf("MockUserProvider.FindByCredentials() expected to be called")
 			}
 
