@@ -66,8 +66,8 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 		return fmt.Errorf("dial: %w", err)
 	}
 	// Closing the connection unblocks whatever SMTP command is in flight when ctx ends.
-	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
-	defer stop()
+	stopClosingOnCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stopClosingOnCancel()
 
 	deliveryErr := s.deliver(conn, m, messageData)
 	if deliveryErr == nil {
