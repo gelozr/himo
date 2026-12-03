@@ -27,7 +27,7 @@ type SessionDriver[U, P any] interface {
 	Logout(ctx context.Context, sessionID string) error
 }
 
-const sessionTTL = time.Hour
+const memorySessionTTL = time.Hour
 
 // session holds in-memory session data.
 type session struct {
@@ -104,7 +104,7 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 		m.sessions = make(map[string]session)
 	}
 	sessionID := uuid.NewString()
-	m.sessions[sessionID] = session{userID: sessionUser.ID, expiresAt: now.Add(sessionTTL)}
+	m.sessions[sessionID] = session{userID: sessionUser.ID, expiresAt: now.Add(memorySessionTTL)}
 
 	return sessionID, nil
 }
