@@ -68,7 +68,7 @@ func NewManager(cfg Config) *Manager {
 // Mailer returns the mailer registered under driver.
 func (m *Manager) Mailer(driver Driver) (Mailer, error) {
 	if m.mailers == nil {
-		return nil, fmt.Errorf("%w: %s", ErrMailerNotFound, driver)
+		return nil, missingMailerError(driver)
 	}
 	return m.mailers.Get(driver)
 }
@@ -99,7 +99,11 @@ func (m *Manager) RegisterDriver(driver Driver, mailer Mailer) error {
 // SetDefaultDriver makes Send use the mailer registered under driver.
 func (m *Manager) SetDefaultDriver(driver Driver) error {
 	if m.mailers == nil {
-		return fmt.Errorf("%w: %s", ErrMailerNotFound, driver)
+		return missingMailerError(driver)
 	}
 	return m.mailers.SetDefault(driver)
+}
+
+func missingMailerError(driver Driver) error {
+	return fmt.Errorf("%w: %s", ErrMailerNotFound, driver)
 }
