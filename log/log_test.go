@@ -21,13 +21,13 @@ func TestNew_JSONFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	data, err := os.ReadFile(path) //nolint:gosec // path is under t.TempDir()
+	logContents, err := os.ReadFile(path) //nolint:gosec // path is under t.TempDir()
 	if err != nil {
 		t.Fatal(err)
 	}
 	var record map[string]any
-	if err := json.Unmarshal(data, &record); err != nil {
-		t.Fatalf("invalid JSON %q: %v", data, err)
+	if err := json.Unmarshal(logContents, &record); err != nil {
+		t.Fatalf("invalid JSON %q: %v", logContents, err)
 	}
 	if got := record["msg"]; got != message {
 		t.Errorf("message = %#v, want %q", got, message)
