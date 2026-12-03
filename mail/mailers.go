@@ -322,14 +322,14 @@ func addressDomain(address string) string {
 }
 
 func formatAddress(a Address) string {
-	if a.Name == "" {
-		return "<" + a.Address + ">"
-	}
-	// Let net/mail format the display name without re-quoting the validated mailbox.
-	const placeholder = "x@example.com"
-	name := strings.TrimSuffix((&mail.Address{Name: a.Name, Address: placeholder}).String(), "<"+placeholder+">")
-	if strings.HasPrefix(name, "=?") {
-		name = foldEncodedWords(name)
+	var name string
+	if a.Name != "" {
+		// Let net/mail format the display name without re-quoting the validated mailbox.
+		const placeholder = "x@example.com"
+		name = strings.TrimSuffix((&mail.Address{Name: a.Name, Address: placeholder}).String(), "<"+placeholder+">")
+		if strings.HasPrefix(name, "=?") {
+			name = foldEncodedWords(name)
+		}
 	}
 	return name + "<" + a.Address + ">"
 }
