@@ -354,7 +354,12 @@ func foldSubject(line string) string {
 		folded.WriteString("\r\n")
 		content = content[len(physicalLine):]
 	}
-	return folded.String() + content + trailing
+	if folded.Len() == 0 {
+		return line
+	}
+	folded.WriteString(content)
+	folded.WriteString(trailing)
+	return folded.String()
 }
 
 // isFieldName reports whether k is a valid header name: printable ASCII except ':' (RFC 5322 section 3.6.8).
