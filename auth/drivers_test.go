@@ -111,8 +111,11 @@ func TestMemorySessionDriver_ZeroValue(t *testing.T) {
 	ctx := t.Context()
 
 	sessionID, err := d.Login(ctx, &User{ID: userID})
-	if err != nil || sessionID == "" {
-		t.Fatalf("Login = %q, %v; want a session ID and no error", sessionID, err)
+	if err != nil {
+		t.Fatalf("Login: %v", err)
+	}
+	if sessionID == "" {
+		t.Fatal("Login returned an empty session ID")
 	}
 	verified, err := d.Validate(ctx, sessionID)
 	if err != nil {
