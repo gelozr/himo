@@ -826,12 +826,14 @@ func testRefreshToken(t *testing.T, fn func(auth.HandlerOption, context.Context,
 		name           string
 		driver         auth.Validator[any, any]
 		wantErr        bool
+		wantErrorIs    error
 		expectedResult any
 	}{
 		{
 			name:           "unsupported",
 			driver:         &MockDriver{},
 			wantErr:        true,
+			wantErrorIs:    auth.ErrRefreshTokenNotSupported,
 			expectedResult: nil,
 		},
 		{
@@ -862,8 +864,8 @@ func testRefreshToken(t *testing.T, fn func(auth.HandlerOption, context.Context,
 				t.Errorf("RefreshToken() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if tt.name == "unsupported" && !errors.Is(err, auth.ErrRefreshTokenNotSupported) {
-				t.Errorf("RefreshToken() expected error = %v, got %v", auth.ErrRefreshTokenNotSupported, err)
+			if tt.wantErrorIs != nil && !errors.Is(err, tt.wantErrorIs) {
+				t.Errorf("RefreshToken() expected error = %v, got %v", tt.wantErrorIs, err)
 			}
 
 			if token != tt.expectedResult {
