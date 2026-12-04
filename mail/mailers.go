@@ -303,8 +303,7 @@ func checkAddress(a Address) error {
 	}
 	domain := addressDomain(a.Address)
 	if strings.HasPrefix(domain, "[") {
-		tag, _, hasColon := strings.Cut(domain, ":")
-		if hasColon && !strings.EqualFold(tag, "[IPv6") {
+		if tag, _, hasColon := strings.Cut(domain, ":"); hasColon && !strings.EqualFold(tag, "[IPv6") {
 			return fmt.Errorf("invalid address %q: IPv6 literal requires an IPv6: tag", a.Address)
 		}
 		return nil
