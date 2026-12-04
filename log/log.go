@@ -20,17 +20,16 @@ type Config struct {
 }
 
 func resolveConfig(configs []Config) Config {
-	var firstConfig Config
+	var cfg Config
 	if len(configs) > 0 {
-		firstConfig = configs[0]
+		cfg = configs[0]
 	}
 
-	return Config{
-		LogLevel:  cmp.Or(firstConfig.LogLevel, "info"),
-		LogFormat: cmp.Or(firstConfig.LogFormat, "text"),
-		LogPath:   cmp.Or(firstConfig.LogPath, "./log/app.log"),
-		LogOutput: cmp.Or(firstConfig.LogOutput, "stdout"),
-	}
+	cfg.LogLevel = cmp.Or(cfg.LogLevel, "info")
+	cfg.LogFormat = cmp.Or(cfg.LogFormat, "text")
+	cfg.LogPath = cmp.Or(cfg.LogPath, "./log/app.log")
+	cfg.LogOutput = cmp.Or(cfg.LogOutput, "stdout")
+	return cfg
 }
 
 // New returns a logger and a close function that releases the log file, if any.
