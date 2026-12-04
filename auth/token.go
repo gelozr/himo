@@ -198,7 +198,7 @@ func (d *JWTDriver) RevokeToken(_ context.Context, token string) error {
 
 // revoke records the token ID as revoked. It returns false if it already was,
 // so concurrent refreshes of the same token can't both succeed.
-func (d *JWTDriver) revoke(c Claims) bool {
+func (d *JWTDriver) revoke(claims Claims) bool {
 	now := time.Now()
 
 	d.mu.Lock()
@@ -212,9 +212,9 @@ func (d *JWTDriver) revoke(c Claims) bool {
 		d.lastSweep = now
 	}
 
-	if _, ok := d.revoked[c.ID]; ok {
+	if _, ok := d.revoked[claims.ID]; ok {
 		return false
 	}
-	d.revoked[c.ID] = c.ExpiresAt.Time
+	d.revoked[claims.ID] = claims.ExpiresAt.Time
 	return true
 }
