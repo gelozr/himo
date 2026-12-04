@@ -195,12 +195,12 @@ func fakeSMTP(t *testing.T, silent bool, extensions ...string) (*SMTPMailer, <-c
 			}
 			switch {
 			case strings.HasPrefix(line, "EHLO"):
-				reply := "localhost"
-				for _, extension := range extensions {
-					_ = tp.PrintfLine("250-%s", reply)
-					reply = extension
+				replyLines := append([]string{"localhost"}, extensions...)
+				lastLine := len(replyLines) - 1
+				for _, line := range replyLines[:lastLine] {
+					_ = tp.PrintfLine("250-%s", line)
 				}
-				_ = tp.PrintfLine("250 %s", reply)
+				_ = tp.PrintfLine("250 %s", replyLines[lastLine])
 				continue
 			case line == "DATA":
 				_ = tp.PrintfLine("354 go ahead")
