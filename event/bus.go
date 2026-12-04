@@ -30,8 +30,8 @@ func NewBus[T any]() *Bus[T] {
 // Subscribe adds a handler that Publish runs synchronously, joining any error it returns.
 func (b *Bus[T]) Subscribe(handler Handler[T]) {
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	b.handlers = append(b.handlers, handler)
+	b.mu.Unlock()
 }
 
 // SubscribeAsync subscribes a handler using the wrapper configured by SetAsyncHandler.
