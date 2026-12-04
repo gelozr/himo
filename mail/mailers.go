@@ -159,7 +159,7 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		return nil, err
 	}
 
-	body, boundary, err := buildBody(m)
+	body, contentType, err := buildBody(m)
 	if err != nil {
 		return nil, err
 	}
@@ -205,7 +205,7 @@ func buildMessage(m *Message, now time.Time) ([]byte, error) {
 		encoded := mime.QEncoding.Encode("utf-8", m.Headers[name])
 		writeHeader(textproto.CanonicalMIMEHeaderKey(name), foldEncodedWords(encoded))
 	}
-	writeHeader("Content-Type", "multipart/alternative; boundary="+boundary)
+	writeHeader("Content-Type", contentType)
 	if oversizedHeader != "" {
 		return nil, fmt.Errorf("header %s is longer than %d characters", oversizedHeader, maxHeaderLineBytes)
 	}
@@ -249,7 +249,7 @@ func validateMessage(m *Message) error {
 	return nil
 }
 
-// buildBody writes the text and HTML parts, quoted-printable encoded, and returns the multipart boundary.
+// buildBody writes the quoted-printable parts and returns the body and its Content-Type.
 func buildBody(m *Message) ([]byte, string, error) {
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
@@ -280,7 +280,7 @@ func buildBody(m *Message) ([]byte, string, error) {
 		return nil, "", err
 	}
 
-	return body.Bytes(), mw.Boundary(), nil
+	return body.Bytes(), "multipart/alternative; boundary=" + mw.Boundary(), nil
 }
 
 // These headers can conflict with the generated message or its SMTP recipients.
