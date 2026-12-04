@@ -42,8 +42,6 @@ var (
 // New creates a Manager and registers a "default" handler.
 // Optionally accepts a HandlerOption to override the default driver or user provider.
 func New(options ...HandlerOption) *Manager {
-	m := &Manager{handlers: registry.New[string, AnyHandler](ErrHandlerNotFound)}
-
 	var option HandlerOption
 	if len(options) > 0 {
 		option = options[0]
@@ -59,9 +57,9 @@ func New(options ...HandlerOption) *Manager {
 		option.UserProvider = NewMemoryUserProvider()
 	}
 
-	m.handlers.Set("default", NewBaseAuth(option.UserProvider, option.Driver))
-
-	return m
+	handlers := registry.New[string, AnyHandler](ErrHandlerNotFound)
+	handlers.Set("default", NewBaseAuth(option.UserProvider, option.Driver))
+	return &Manager{handlers: handlers}
 }
 
 // RegisterUser delegates user registration to the default handler if supported.
