@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+const unsupportedLogFormat = "xml"
+
 func TestNew_JSONFile(t *testing.T) {
 	const level = "DEBUG"
 	path := filepath.Join(t.TempDir(), "sub", "app.log")
@@ -64,7 +66,7 @@ func TestNew_RejectsBadConfig(t *testing.T) {
 		config Config
 	}{
 		{name: "level", config: Config{LogLevel: "loud"}},
-		{name: "format", config: Config{LogFormat: "xml"}},
+		{name: "format", config: Config{LogFormat: unsupportedLogFormat}},
 		{name: "output", config: Config{LogOutput: "printer"}},
 	}
 	for _, tc := range cases {
@@ -79,7 +81,7 @@ func TestNew_RejectsBadConfig(t *testing.T) {
 func TestNew_InvalidFormatDoesNotCreateLogDirectory(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "logs")
 	path := filepath.Join(dir, "app.log")
-	if _, _, err := New(Config{LogFormat: "xml", LogOutput: "file", LogPath: path}); err == nil {
+	if _, _, err := New(Config{LogFormat: unsupportedLogFormat, LogOutput: "file", LogPath: path}); err == nil {
 		t.Fatal("expected an invalid format error")
 	}
 	if _, err := os.Stat(dir); !os.IsNotExist(err) {
