@@ -263,13 +263,14 @@ func requireUser(users *auth.Manager, next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		verified, err := users.Validate(r.Context(), token)
+		ctx := r.Context()
+		verified, err := users.Validate(ctx, token)
 		if err != nil {
 			w.Header().Set("WWW-Authenticate", challenge+`, error="invalid_token"`)
 			http.Error(w, invalidBearerMessage, http.StatusUnauthorized)
 			return
 		}
-		next(w, r.WithContext(auth.WithUserCtx(r.Context(), verified.User)))
+		next(w, r.WithContext(auth.WithUserCtx(ctx, verified.User)))
 	}
 }
 
