@@ -90,9 +90,10 @@ func ParseAddress(value string) (*mail.Address, error) {
 
 func parseAddressWithQuotedLocal(value string) (*mail.Address, error) {
 	parsed, err := mail.ParseAddress(value)
-	probe := "quoted-local@"
-	if parsed != nil && strings.HasPrefix(parsed.Address, probe) {
-		probe = "other-quoted-local@"
+	const defaultProbePrefix = "quoted-local@"
+	probePrefix := defaultProbePrefix
+	if parsed != nil && strings.HasPrefix(parsed.Address, probePrefix) {
+		probePrefix = "other-" + defaultProbePrefix
 	}
 	for offset := 0; offset < len(value); {
 		span := quotedLocal.FindStringIndex(value[offset:])
@@ -103,11 +104,11 @@ func parseAddressWithQuotedLocal(value string) (*mail.Address, error) {
 		// A candidate can start at a display name's closing quote and overlap the local part.
 		offset = start + 1
 		// A quote can be in a name or comment. Only restore it if the probe became the local part.
-		withProbe, probeErr := mail.ParseAddress(value[:start] + probe + value[end:])
+		withProbe, probeErr := mail.ParseAddress(value[:start] + probePrefix + value[end:])
 		if probeErr != nil {
 			continue
 		}
-		domain, ok := strings.CutPrefix(withProbe.Address, probe)
+		domain, ok := strings.CutPrefix(withProbe.Address, probePrefix)
 		if !ok {
 			continue
 		}
