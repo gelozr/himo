@@ -95,7 +95,7 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, messageData []byte) erro
 		_ = conn.Close()
 		return fmt.Errorf("smtp new client: %w", err)
 	}
-	defer func() { _ = client.Close() }()
+	defer client.Close()
 
 	if !implicitTLS {
 		if ok, _ := client.Extension("STARTTLS"); ok {
