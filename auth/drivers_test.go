@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"strings"
@@ -12,12 +11,12 @@ import (
 )
 
 func TestNewJWTDriver_CopiesKey(t *testing.T) {
-	want := []byte{1, 2, 3}
-	key := bytes.Clone(want)
+	const want = "\x01\x02\x03"
+	key := []byte(want)
 	d := NewJWTDriver(key)
 	clear(key)
 
-	if !bytes.Equal(d.key, want) {
+	if string(d.key) != want {
 		t.Fatal("clearing the input changed the driver's key")
 	}
 }
