@@ -237,8 +237,7 @@ func TestSMTPMailer_Send(t *testing.T) {
 }
 
 func TestSMTPMailer_RejectsEmptyHost(t *testing.T) {
-	local, _ := fakeSMTP(t, false)
-	mailer := NewSMTPMailer(Config{MailPort: local.Port})
+	mailer := NewSMTPMailer(Config{MailPort: 587})
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 	defer cancel()
 
