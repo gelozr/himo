@@ -54,7 +54,10 @@ func TestArgon2IDHasher_RoundTrip(t *testing.T) {
 	assertRoundTrip(t, hash.Argon2IDHasher{}, "123456")
 }
 
-const mockMethod hash.Method = "mock"
+const (
+	missingMethod hash.Method = "not found hasher"
+	mockMethod    hash.Method = "mock"
+)
 
 type mockHasher struct {
 	shouldFailHash  bool
@@ -103,7 +106,7 @@ func testMustHasher(t *testing.T, lookup func(hash.Method) hash.Hasher) {
 
 	t.Run("missing hasher", func(t *testing.T) {
 		defer assertMissingHasherPanic(t)
-		lookup("not found hasher")
+		lookup(missingMethod)
 	})
 }
 
@@ -168,7 +171,7 @@ func testHasherLookup(t *testing.T, lookup func(hash.Method) (hash.Hasher, error
 	})
 
 	t.Run("hasher not found", func(t *testing.T) {
-		if _, err := lookup("not found hasher"); err == nil {
+		if _, err := lookup(missingMethod); err == nil {
 			t.Error("lookup for missing hasher succeeded")
 		}
 	})
@@ -204,7 +207,7 @@ func testSetDefault(t *testing.T, registered hash.Method, setDefault func(*testi
 		wantErr error
 	}{
 		{name: "hasher found", method: registered},
-		{name: "hasher not found", method: hash.Method("not found hasher"), wantErr: hash.ErrHasherNotFound},
+		{name: "hasher not found", method: missingMethod, wantErr: hash.ErrHasherNotFound},
 	}
 
 	for _, tt := range tests {
