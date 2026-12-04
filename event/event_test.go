@@ -149,7 +149,7 @@ func TestBus_AsyncSurvivesCancelledContext(t *testing.T) {
 			return nil
 		})
 
-		ctx, cancel := context.WithCancel(context.Background())
+		ctx, cancel := context.WithCancel(t.Context())
 		cancel()
 		if err := bus.Publish(ctx, userCreated{}); err != nil {
 			t.Fatal(err)
