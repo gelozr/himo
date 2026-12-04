@@ -33,11 +33,11 @@ func (broker *Broker) RegisterBus(bus Publisher) {
 	eventType := bus.Type()
 
 	broker.mu.Lock()
-	defer broker.mu.Unlock()
 	if broker.buses == nil {
 		broker.buses = make(map[reflect.Type]Publisher)
 	}
 	broker.buses[eventType] = bus
+	broker.mu.Unlock()
 }
 
 // Publish sends event to the bus registered for its dynamic type.
