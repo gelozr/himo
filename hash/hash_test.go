@@ -236,21 +236,6 @@ func TestManager_ExtendRejectsNilHasher(t *testing.T) {
 	assertRoundTrip(t, manager, "password")
 }
 
-func assertMockHash(t *testing.T, hashPassword func(string) (string, error), mock *mockHasher, password, want string) {
-	t.Helper()
-
-	got, err := hashPassword(password)
-	if (err != nil) != mock.shouldFailHash {
-		t.Errorf("Hash() expected error = %v, got %v", mock.shouldFailHash, err)
-	}
-	if !mock.calledHash {
-		t.Errorf("mockHasher Hash() expected to be called")
-	}
-	if got != want {
-		t.Errorf("mockHasher Hash() expected to return %s, got %s", want, got)
-	}
-}
-
 func useManagerMock(manager *hash.Manager) func(*testing.T, *mockHasher) {
 	return func(t *testing.T, hasher *mockHasher) {
 		t.Helper()
@@ -287,23 +272,18 @@ func testMockHashes(t *testing.T, hashPassword func(string) (string, error), set
 		t.Run(tt.name, func(t *testing.T) {
 			hasher := &mockHasher{shouldFailHash: tt.fail}
 			setup(t, hasher)
-			assertMockHash(t, hashPassword, hasher, password, tt.expectedHash)
+
+			got, err := hashPassword(password)
+			if (err != nil) != tt.fail {
+				t.Errorf("Hash() expected error = %v, got %v", tt.fail, err)
+			}
+			if !hasher.calledHash {
+				t.Errorf("mockHasher Hash() expected to be called")
+			}
+			if got != tt.expectedHash {
+				t.Errorf("mockHasher Hash() expected to return %s, got %s", tt.expectedHash, got)
+			}
 		})
-	}
-}
-
-func assertMockCheck(t *testing.T, check func(string, string) (bool, error), mock *mockHasher, password, hashed string, want bool) {
-	t.Helper()
-
-	ok, err := check(password, hashed)
-	if (err != nil) != mock.shouldFailCheck {
-		t.Errorf("Check() expected error = %v, got %v", mock.shouldFailCheck, err)
-	}
-	if ok != want {
-		t.Errorf("Check() expected to return %v, got %v", want, ok)
-	}
-	if !mock.calledCheck {
-		t.Errorf("mockHasher Check() expected to be called")
 	}
 }
 
@@ -339,7 +319,17 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 		t.Run(tt.name, func(t *testing.T) {
 			hasher := &mockHasher{shouldFailCheck: tt.fail}
 			setup(t, hasher)
-			assertMockCheck(t, check, hasher, tt.password, hashed, tt.expectedCheck)
+
+			ok, err := check(tt.password, hashed)
+			if (err != nil) != tt.fail {
+				t.Errorf("Check() expected error = %v, got %v", tt.fail, err)
+			}
+			if ok != tt.expectedCheck {
+				t.Errorf("Check() expected to return %v, got %v", tt.expectedCheck, ok)
+			}
+			if !hasher.calledCheck {
+				t.Errorf("mockHasher Check() expected to be called")
+			}
 		})
 	}
 }
