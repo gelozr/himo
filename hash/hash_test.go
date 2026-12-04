@@ -277,16 +277,17 @@ func testMockHashes(t *testing.T, hashPassword func(string) (string, error), set
 	tests := []struct {
 		name         string
 		expectedHash string
-		hasher       *mockHasher
+		fail         bool
 	}{
-		{name: "hash success", expectedHash: "mock:" + password, hasher: &mockHasher{}},
-		{name: "hash failed", expectedHash: "", hasher: &mockHasher{shouldFailHash: true}},
+		{name: "hash success", expectedHash: "mock:" + password},
+		{name: "hash failed", fail: true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			setup(t, tt.hasher)
-			assertMockHash(t, hashPassword, tt.hasher, password, tt.expectedHash)
+			hasher := &mockHasher{shouldFailHash: tt.fail}
+			setup(t, hasher)
+			assertMockHash(t, hashPassword, hasher, password, tt.expectedHash)
 		})
 	}
 }
@@ -320,26 +321,25 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 		name          string
 		password      string
 		expectedCheck bool
-		hasher        *mockHasher
+		fail          bool
 	}{
 		{
 			name:          "check success",
 			password:      "123456",
 			expectedCheck: true,
-			hasher:        &mockHasher{},
 		},
 		{
-			name:          "check failed",
-			password:      "wrong password",
-			expectedCheck: false,
-			hasher:        &mockHasher{shouldFailCheck: true},
+			name:     "check failed",
+			password: "wrong password",
+			fail:     true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			setup(t, tt.hasher)
-			assertMockCheck(t, check, tt.hasher, tt.password, hashed, tt.expectedCheck)
+			hasher := &mockHasher{shouldFailCheck: tt.fail}
+			setup(t, hasher)
+			assertMockCheck(t, check, hasher, tt.password, hashed, tt.expectedCheck)
 		})
 	}
 }
