@@ -35,7 +35,7 @@ type session struct {
 	expiresAt time.Time
 }
 
-func (s session) expiredAt(now time.Time) bool {
+func (s session) isExpired(now time.Time) bool {
 	return now.After(s.expiresAt)
 }
 
@@ -71,7 +71,7 @@ func (m *MemorySessionDriver) Validate(_ context.Context, proof any) (Verified[a
 		return Verified[any]{}, ErrSessionNotFound
 	}
 
-	if storedSession.expiredAt(time.Now()) {
+	if storedSession.isExpired(time.Now()) {
 		delete(m.sessions, sessionID)
 		return Verified[any]{}, ErrSessionExpired
 	}
@@ -95,7 +95,7 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 
 	if now.Sub(m.lastSweep) > sweepInterval {
 		maps.DeleteFunc(m.sessions, func(_ string, s session) bool {
-			return s.expiredAt(now)
+			return s.isExpired(now)
 		})
 		m.lastSweep = now
 	}
