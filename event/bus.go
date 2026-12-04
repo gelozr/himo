@@ -56,8 +56,8 @@ func (b *Bus[T]) SetAsyncHandler(wrapper func(Handler[T]) Handler[T]) error {
 	}
 
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	b.asyncWrapper = wrapper
+	b.mu.Unlock()
 
 	return nil
 }
