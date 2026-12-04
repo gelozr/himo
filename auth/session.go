@@ -88,23 +88,23 @@ func (m *MemorySessionDriver) Login(_ context.Context, user any) (string, error)
 		return "", ErrInvalidUser
 	}
 
-	now := time.Now()
+	loginAt := time.Now()
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if now.Sub(m.lastSweep) > sweepInterval {
+	if loginAt.Sub(m.lastSweep) > sweepInterval {
 		maps.DeleteFunc(m.sessions, func(_ string, s session) bool {
-			return s.isExpired(now)
+			return s.isExpired(loginAt)
 		})
-		m.lastSweep = now
+		m.lastSweep = loginAt
 	}
 
 	if m.sessions == nil {
 		m.sessions = make(map[string]session)
 	}
 	sessionID := uuid.NewString()
-	m.sessions[sessionID] = session{userID: sessionUser.ID, expiresAt: now.Add(memorySessionTTL)}
+	m.sessions[sessionID] = session{userID: sessionUser.ID, expiresAt: loginAt.Add(memorySessionTTL)}
 
 	return sessionID, nil
 }
