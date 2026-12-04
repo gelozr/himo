@@ -84,7 +84,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	defer closeLog()
+	defer func() { _ = closeLog() }()
 	// Async event handlers log through slog's default logger.
 	slog.SetDefault(logger)
 
@@ -111,7 +111,6 @@ func run() error {
 		registered.SubscribeAsync(send)
 	}
 
-	addr := cmp.Or(os.Getenv("ADDR"), ":8080")
 	srv := &http.Server{
 		Handler:           routes(users, registered, logger),
 		ReadHeaderTimeout: 5 * time.Second,
@@ -123,7 +122,7 @@ func run() error {
 	signalCtx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()
 
-	listener, err := net.Listen("tcp", addr)
+	listener, err := net.Listen("tcp", cmp.Or(os.Getenv("ADDR"), ":8080"))
 	if err != nil {
 		return err
 	}
