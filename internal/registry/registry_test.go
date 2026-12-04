@@ -2,6 +2,7 @@ package registry
 
 import (
 	"errors"
+	"sync"
 	"testing"
 )
 
@@ -91,18 +92,17 @@ func TestRegistry_Concurrent(_ *testing.T) {
 	r.Set(updatedName, 1)
 	r.Set(readName, 2)
 
-	writerDone := make(chan struct{})
-	go func() {
-		defer close(writerDone)
+	var writer sync.WaitGroup
+	writer.Go(func() {
 		for i := range iterations {
 			r.Set(updatedName, i)
 			_ = r.SetDefault(readName)
 			_ = r.SetDefault(updatedName)
 		}
-	}()
+	})
 	for range iterations {
 		_ = r.Default()
 		_, _ = r.Get(readName)
 	}
-	<-writerDone
+	writer.Wait()
 }
