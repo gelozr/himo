@@ -405,23 +405,23 @@ func TestCheck(t *testing.T) {
 
 func TestManager_CheckDetectsMethodFromHash(t *testing.T) {
 	const password = "secret"
-	m := hash.New()
-	bcryptHash, err := m.Hash(password)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if err := m.SetDefault(hash.Argon2ID); err != nil {
-		t.Fatal(err)
-	}
-	argonHash, err := m.Hash(password)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	for name, h := range map[string]string{"bcrypt": bcryptHash, "argon2id": argonHash} {
-		t.Run(name, func(t *testing.T) {
-			assertPasswordCheck(t, m.Check, password, h)
+	for _, tt := range []struct {
+		method        hash.Method
+		defaultMethod hash.Method
+	}{
+		{method: hash.Bcrypt, defaultMethod: hash.Argon2ID},
+		{method: hash.Argon2ID, defaultMethod: hash.Bcrypt},
+	} {
+		t.Run(string(tt.method), func(t *testing.T) {
+			m := hash.New()
+			if err := m.SetDefault(tt.defaultMethod); err != nil {
+				t.Fatal(err)
+			}
+			hashed, err := m.MustHasher(tt.method).Hash(password)
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertPasswordCheck(t, m.Check, password, hashed)
 		})
 	}
 }
