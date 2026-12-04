@@ -65,7 +65,8 @@ func (b *Bus[T]) SetAsyncHandler(wrapper func(Handler[T]) Handler[T]) error {
 // Publish runs every handler in subscription order and joins their errors.
 func (b *Bus[T]) Publish(ctx context.Context, event any) error {
 	typedEvent, matchesType := event.(T)
-	if !matchesType && (event != nil || b.Type().Kind() != reflect.Interface) {
+	validType := matchesType || (event == nil && b.Type().Kind() == reflect.Interface)
+	if !validType {
 		return fmt.Errorf("invalid event type: %T", event)
 	}
 
