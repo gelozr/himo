@@ -13,7 +13,7 @@ import (
 type Driver string
 
 // SMTP is the driver name of the built-in SMTPMailer.
-const SMTP = Driver("smtp")
+const SMTP Driver = "smtp"
 
 // Mailer sends a message.
 type Mailer interface {
