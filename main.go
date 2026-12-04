@@ -178,7 +178,8 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 			return
 		}
 
-		u, err := users.RegisterUser(r.Context(), &auth.User{Email: c.Email, Password: c.Password})
+		ctx := r.Context()
+		u, err := users.RegisterUser(ctx, &auth.User{Email: c.Email, Password: c.Password})
 		switch {
 		case errors.Is(err, auth.ErrUserAlreadyExists):
 			http.Error(w, "email already registered", http.StatusConflict)
@@ -189,8 +190,8 @@ func routes(users *auth.Manager, registered *event.Bus[userRegistered], logger *
 		}
 
 		user := u.(*auth.User)
-		if err := registered.Publish(r.Context(), userRegistered{ID: user.ID, Email: user.Email}); err != nil {
-			logger.ErrorContext(r.Context(), "publish user registered", "err", err)
+		if err := registered.Publish(ctx, userRegistered{ID: user.ID, Email: user.Email}); err != nil {
+			logger.ErrorContext(ctx, "publish user registered", "err", err)
 		}
 		writeJSON(w, http.StatusCreated, userIDResponse{ID: user.ID})
 	})
