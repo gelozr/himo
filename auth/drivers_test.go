@@ -241,7 +241,7 @@ func TestJWTDriver_RefreshStopsAfterMaxLoginAge(t *testing.T) {
 	}
 }
 
-func TestJWTDriver_ParseErrorsAreTyped(t *testing.T) {
+func TestJWTDriver_ParseRejectsMissingExpiration(t *testing.T) {
 	key := []byte("test-key")
 	d := NewJWTDriver(key)
 	noExp, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{UserID: "u1"}).SignedString(key)
