@@ -30,13 +30,12 @@ func Valid(address string) bool {
 		address = "x@" + address[len(quotedPrefix):]
 	}
 	// Go's parser accepts IP literals without the SMTP IPv6 tag.
-	if local, domain, ok := strings.Cut(address, addressLiteralPrefix); ok {
-		if tag, ip, ok := strings.Cut(domain, ":"); ok && strings.EqualFold(tag, ipv6Tag) {
-			if !strings.Contains(ip, ":") {
-				return false
-			}
-			address = local + addressLiteralPrefix + ip
+	local, literal, _ := strings.Cut(address, addressLiteralPrefix)
+	if tag, ip, ok := strings.Cut(literal, ":"); ok && strings.EqualFold(tag, ipv6Tag) {
+		if !strings.Contains(ip, ":") {
+			return false
 		}
+		address = local + addressLiteralPrefix + ip
 	}
 	parsed, err := mail.ParseAddress(address)
 	return err == nil && parsed.Address == address
