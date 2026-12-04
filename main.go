@@ -111,8 +111,8 @@ func run() error {
 		registered.SubscribeAsync(send)
 	}
 
+	addr := cmp.Or(os.Getenv("ADDR"), ":8080")
 	srv := &http.Server{
-		Addr:              cmp.Or(os.Getenv("ADDR"), ":8080"),
 		Handler:           routes(users, registered, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
@@ -123,7 +123,7 @@ func run() error {
 	signalCtx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()
 
-	listener, err := net.Listen("tcp", srv.Addr)
+	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
 	}
