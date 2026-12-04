@@ -203,7 +203,7 @@ func TestBus_WaitForAsyncHandlers(t *testing.T) {
 			return nil
 		})
 
-		if err := bus.Publish(context.Background(), userCreated{}); err != nil {
+		if err := bus.Publish(t.Context(), userCreated{}); err != nil {
 			t.Fatal(err)
 		}
 		bus.Wait()
