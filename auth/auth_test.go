@@ -181,31 +181,24 @@ func TestManager_New(t *testing.T) {
 }
 
 func testExtend(t *testing.T, fn func(auth.HandlerOption) error) {
-	tests := []struct {
-		name   string
-		option auth.HandlerOption
-		panics bool
-	}{
-		{name: "valid", option: auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}},
-		{name: "panic on nil", option: auth.HandlerOption{}, panics: true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			if tt.panics {
-				defer func() {
-					if r := recover(); r == nil {
-						t.Errorf("expected panic for nil driver or user provider")
-					}
-				}()
+	t.Run("valid", func(t *testing.T) {
+		t.Parallel()
+		option := auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}
+		if err := fn(option); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+	t.Run("panic on nil", func(t *testing.T) {
+		t.Parallel()
+		defer func() {
+			if recover() == nil {
+				t.Errorf("expected panic for nil driver or user provider")
 			}
-
-			if err := fn(tt.option); err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-		})
-	}
+		}()
+		if err := fn(auth.HandlerOption{}); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
 }
 
 func TestManager_Extend(t *testing.T) {
