@@ -37,13 +37,18 @@ func buildTestMessage(t *testing.T, m *Message) []byte {
 	return raw
 }
 
-func TestBuildMessage(t *testing.T) {
-	m := testMessage()
-	raw := buildTestMessage(t, m)
+func parseTestMessage(t *testing.T, raw []byte) *mail.Message {
+	t.Helper()
 	msg, err := mail.ReadMessage(bytes.NewReader(raw))
 	if err != nil {
 		t.Fatalf("not a valid message: %v", err)
 	}
+	return msg
+}
+
+func TestBuildMessage(t *testing.T) {
+	m := testMessage()
+	msg := parseTestMessage(t, buildTestMessage(t, m))
 
 	subject, _ := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject"))
 	if subject != m.Subject {
@@ -86,10 +91,7 @@ func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
 	raw := buildTestMessage(t, m)
 	assertLineLengths(t, raw)
 
-	msg, err := mail.ReadMessage(bytes.NewReader(raw))
-	if err != nil {
-		t.Fatal(err)
-	}
+	msg := parseTestMessage(t, raw)
 	if subject, _ := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject")); subject != m.Subject {
 		t.Errorf("Subject = %q", subject)
 	}
@@ -103,11 +105,7 @@ func TestBuildMessage_FoldsLongDisplayNames(t *testing.T) {
 	name := strings.TrimSpace(strings.Repeat("привет ", 60))
 	m.From.Name, m.To[0].Name = name, name
 
-	raw := buildTestMessage(t, m)
-	msg, err := mail.ReadMessage(bytes.NewReader(raw))
-	if err != nil {
-		t.Fatal(err)
-	}
+	msg := parseTestMessage(t, buildTestMessage(t, m))
 	for _, h := range []string{"From", "To"} {
 		if addrs, err := msg.Header.AddressList(h); err != nil || addrs[0].Name != name {
 			t.Errorf("%s = %v, %v", h, addrs, err)
@@ -311,10 +309,7 @@ func TestSMTPMailer_SendQuotedMailboxes(t *testing.T) {
 	if !slices.Equal(msg.envelope, want) {
 		t.Errorf("envelope = %q, want %q", msg.envelope, want)
 	}
-	parsed, err := mail.ReadMessage(bytes.NewReader(msg.data))
-	if err != nil {
-		t.Fatal(err)
-	}
+	parsed := parseTestMessage(t, msg.data)
 	if from := parsed.Header.Get("From"); from != `"Sender" <`+m.From.Address+">" {
 		t.Errorf("From = %q", from)
 	}
@@ -343,10 +338,7 @@ func TestSMTPMailer_SendIPv6AddressLiterals(t *testing.T) {
 	if !slices.Equal(msg.envelope, want) {
 		t.Errorf("envelope = %q, want %q", msg.envelope, want)
 	}
-	parsed, err := mail.ReadMessage(bytes.NewReader(msg.data))
-	if err != nil {
-		t.Fatal(err)
-	}
+	parsed := parseTestMessage(t, msg.data)
 	for header, address := range map[string]string{"From": m.From.Address, "To": m.To[0].Address} {
 		if value := parsed.Header.Get(header); value != "<"+address+">" {
 			t.Errorf("%s = %q, want <%s>", header, value, address)
