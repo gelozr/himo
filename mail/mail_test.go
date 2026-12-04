@@ -435,12 +435,13 @@ func TestManager(t *testing.T) {
 }
 
 func TestManager_RejectsNilDriver(t *testing.T) {
+	const brokenDriver Driver = "broken"
 	m := NewManager(Config{})
-	if err := m.RegisterDriver("broken", nil); err == nil {
+	if err := m.RegisterDriver(brokenDriver, nil); err == nil {
 		t.Error("RegisterDriver accepted a nil mailer")
 	}
-	if err := m.SetDefaultDriver("broken"); !errors.Is(err, ErrMailerNotFound) {
-		t.Errorf("SetDefaultDriver(broken) = %v, want ErrMailerNotFound", err)
+	if err := m.SetDefaultDriver(brokenDriver); !errors.Is(err, ErrMailerNotFound) {
+		t.Errorf("SetDefaultDriver(%s) = %v, want ErrMailerNotFound", brokenDriver, err)
 	}
 }
 
