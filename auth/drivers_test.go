@@ -121,8 +121,8 @@ func TestMemorySessionDriver_ZeroValue(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	verifiedUser, ok := verified.User.(*User)
-	if !ok || verifiedUser == nil || verifiedUser.ID != userID {
+	verifiedUser, _ := verified.User.(*User)
+	if verifiedUser == nil || verifiedUser.ID != userID {
 		t.Fatalf("Validate returned user %#v; want *User with ID %q", verified.User, userID)
 	}
 	if err := d.Logout(ctx, sessionID); err != nil {
