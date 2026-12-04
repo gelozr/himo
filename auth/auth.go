@@ -187,18 +187,8 @@ type HandlerOption struct {
 	UserProvider UserProvider[any, any]
 }
 
-var (
-	defaultAuth *Manager
-	once        sync.Once
-)
-
 // getManager returns the singleton default Manager, initializing it once.
-func getManager() *Manager {
-	once.Do(func() {
-		defaultAuth = New()
-	})
-	return defaultAuth
-}
+var getManager = sync.OnceValue(func() *Manager { return New() })
 
 // Package-level convenience functions (facade) using the default Manager:
 
