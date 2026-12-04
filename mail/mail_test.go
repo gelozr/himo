@@ -283,9 +283,7 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 				"RCPT TO:<" + m.To[0].Address + ">",
 				"RCPT TO:<" + tc.secondRecipient + ">",
 			}
-			if !slices.Equal(msg.envelope, want) {
-				t.Errorf("envelope = %q, want %q", msg.envelope, want)
-			}
+			assertSMTPEnvelope(t, msg.envelope, want)
 		})
 	}
 }
@@ -306,9 +304,7 @@ func TestSMTPMailer_SendQuotedMailboxes(t *testing.T) {
 		"RCPT TO:<" + m.To[0].Address + ">",
 		"RCPT TO:<" + m.To[1].Address + ">",
 	}
-	if !slices.Equal(msg.envelope, want) {
-		t.Errorf("envelope = %q, want %q", msg.envelope, want)
-	}
+	assertSMTPEnvelope(t, msg.envelope, want)
 	parsed := parseTestMessage(t, msg.data)
 	if from := parsed.Header.Get("From"); from != `"Sender" <`+m.From.Address+">" {
 		t.Errorf("From = %q", from)
@@ -335,14 +331,19 @@ func TestSMTPMailer_SendIPv6AddressLiterals(t *testing.T) {
 		"MAIL FROM:<" + m.From.Address + ">",
 		"RCPT TO:<" + m.To[0].Address + ">",
 	}
-	if !slices.Equal(msg.envelope, want) {
-		t.Errorf("envelope = %q, want %q", msg.envelope, want)
-	}
+	assertSMTPEnvelope(t, msg.envelope, want)
 	parsed := parseTestMessage(t, msg.data)
 	for header, address := range map[string]string{"From": m.From.Address, "To": m.To[0].Address} {
 		if value := parsed.Header.Get(header); value != "<"+address+">" {
 			t.Errorf("%s = %q, want <%s>", header, value, address)
 		}
+	}
+}
+
+func assertSMTPEnvelope(t *testing.T, got, want []string) {
+	t.Helper()
+	if !slices.Equal(got, want) {
+		t.Errorf("envelope = %q, want %q", got, want)
 	}
 }
 
