@@ -269,9 +269,7 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 				if err == nil || !strings.Contains(err.Error(), "SMTPUTF8") {
 					t.Fatalf("Send() = %v, want an SMTPUTF8 error", err)
 				}
-				if msg := <-got; len(msg.envelope) != 0 {
-					t.Errorf("server received SMTP commands %q", msg.envelope)
-				}
+				assertSMTPEnvelope(t, (<-got).envelope, nil)
 				return
 			}
 			if err != nil {
