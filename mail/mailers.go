@@ -2,6 +2,7 @@ package mail
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"errors"
@@ -73,10 +74,7 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 	if deliveryErr == nil {
 		return nil
 	}
-	if ctxErr := ctx.Err(); ctxErr != nil {
-		return ctxErr
-	}
-	return deliveryErr
+	return cmp.Or(ctx.Err(), deliveryErr)
 }
 
 func (s *SMTPMailer) deliver(conn net.Conn, m *Message, messageData []byte) error {
