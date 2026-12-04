@@ -84,7 +84,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = closeLog() }()
+	defer closeLog()
 	// Async event handlers log through slog's default logger.
 	slog.SetDefault(logger)
 
