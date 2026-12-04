@@ -84,10 +84,10 @@ func (m *Manager) Send(ctx context.Context, msg *Message) error {
 // RegisterDriver adds a mailer under a new driver name.
 // The Manager must be initialized with NewManager.
 func (m *Manager) RegisterDriver(driver Driver, mailer Mailer) error {
-	if mailer == nil {
+	switch {
+	case mailer == nil:
 		return fmt.Errorf("mailer for driver %q is nil", driver)
-	}
-	if m.mailers == nil {
+	case m.mailers == nil:
 		return errors.New("mail manager is uninitialized (call NewManager)")
 	}
 	if !m.mailers.Add(driver, mailer) {
