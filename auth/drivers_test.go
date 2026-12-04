@@ -136,7 +136,7 @@ func TestMemorySessionDriver_ValidateRemovesExpiredSession(t *testing.T) {
 	const sessionID = "stale"
 	ctx := t.Context()
 	d := &MemorySessionDriver{
-		sessions: map[string]session{sessionID: {userID: "u1", expiresAt: time.Unix(0, 0)}},
+		sessions: map[string]session{sessionID: {expiresAt: time.Unix(0, 0)}},
 	}
 
 	if _, err := d.Validate(ctx, sessionID); !errors.Is(err, ErrSessionExpired) {
@@ -151,7 +151,7 @@ func TestMemorySessionDriver_LoginSweepsExpiredSessions(t *testing.T) {
 	const sessionID = "abandoned"
 	ctx := t.Context()
 	d := &MemorySessionDriver{
-		sessions: map[string]session{sessionID: {userID: "u2", expiresAt: time.Unix(0, 0)}},
+		sessions: map[string]session{sessionID: {expiresAt: time.Unix(0, 0)}},
 	}
 
 	if _, err := d.Login(ctx, &User{ID: "u3"}); err != nil {
