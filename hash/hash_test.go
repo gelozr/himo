@@ -9,6 +9,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+const roundTripPassword = "123456"
+
 func assertRoundTrip(t *testing.T, hasher hash.Hasher, password string) {
 	t.Helper()
 
@@ -40,7 +42,7 @@ func assertPasswordCheck(t *testing.T, check func(string, string) (bool, error),
 }
 
 func TestBcryptHasher_RoundTrip(t *testing.T) {
-	assertRoundTrip(t, hash.BcryptHasher{}, "123456")
+	assertRoundTrip(t, hash.BcryptHasher{}, roundTripPassword)
 }
 
 func TestBcryptHasher_HashPreservesPasswordTooLongError(t *testing.T) {
@@ -51,7 +53,7 @@ func TestBcryptHasher_HashPreservesPasswordTooLongError(t *testing.T) {
 }
 
 func TestArgon2IDHasher_RoundTrip(t *testing.T) {
-	assertRoundTrip(t, hash.Argon2IDHasher{}, "123456")
+	assertRoundTrip(t, hash.Argon2IDHasher{}, roundTripPassword)
 }
 
 const (
@@ -87,7 +89,7 @@ func (m *mockHasher) Check(password, hash string) (bool, error) {
 }
 
 func TestManager_HashCheckWithDefaultHasher(t *testing.T) {
-	assertRoundTrip(t, hash.New(), "123456")
+	assertRoundTrip(t, hash.New(), roundTripPassword)
 }
 
 func TestManager_MustHasher(t *testing.T) {
@@ -186,7 +188,7 @@ func testBuiltinHasherRoundTrips(t *testing.T, lookup func(hash.Method) hash.Has
 
 	for _, method := range []hash.Method{hash.Bcrypt, hash.Argon2ID} {
 		t.Run(string(method), func(t *testing.T) {
-			assertRoundTrip(t, lookup(method), "123456")
+			assertRoundTrip(t, lookup(method), roundTripPassword)
 		})
 	}
 }
@@ -336,9 +338,7 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 }
 
 func TestHash_WithDefaultHasher(t *testing.T) {
-	password := "123456"
-
-	hashed, err := hash.Hash(password)
+	hashed, err := hash.Hash(roundTripPassword)
 	if err != nil {
 		t.Fatalf("Hash() error = %v, want nil", err)
 	}
@@ -347,7 +347,7 @@ func TestHash_WithDefaultHasher(t *testing.T) {
 		t.Fatalf("Hash() did not return a bcrypt hash: %v", err)
 	}
 
-	assertPasswordCheck(t, hash.Check, password, hashed)
+	assertPasswordCheck(t, hash.Check, roundTripPassword, hashed)
 }
 
 func TestMustHasher(t *testing.T) {
