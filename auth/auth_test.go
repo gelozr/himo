@@ -606,13 +606,14 @@ func testLogin(t *testing.T, fn func(auth.HandlerOption, context.Context, *MockU
 		name           string
 		driver         auth.Validator[any, any]
 		wantErr        bool
+		wantErrorIs    error
 		expectedResult string
 	}{
 		{
-			name:           "unsupported",
-			driver:         &MockDriver{},
-			wantErr:        true,
-			expectedResult: "",
+			name:        "unsupported",
+			driver:      &MockDriver{},
+			wantErr:     true,
+			wantErrorIs: auth.ErrLoginNotSupported,
 		},
 		{
 			name:           "failed",
@@ -642,8 +643,8 @@ func testLogin(t *testing.T, fn func(auth.HandlerOption, context.Context, *MockU
 				t.Errorf("Login() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if tt.name == "unsupported" && !errors.Is(err, auth.ErrLoginNotSupported) {
-				t.Errorf("Login() expected error = %v, got %v", auth.ErrLoginNotSupported, err)
+			if tt.wantErrorIs != nil && !errors.Is(err, tt.wantErrorIs) {
+				t.Errorf("Login() expected error = %v, got %v", tt.wantErrorIs, err)
 			}
 
 			if sess != tt.expectedResult {
