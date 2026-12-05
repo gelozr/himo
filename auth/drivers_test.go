@@ -202,8 +202,8 @@ func TestMemoryUserProvider_HashesPasswords(t *testing.T) {
 	ctx := t.Context()
 	p := NewMemoryUserProvider()
 
-	original := User{Email: "a@example.com", Password: "secret"}
-	input := original
+	input := User{Email: "a@example.com", Password: "secret"}
+	original := input
 	registered, err := p.RegisterUser(ctx, &input)
 	if err != nil {
 		t.Fatal(err)
