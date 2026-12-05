@@ -40,10 +40,9 @@ func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 		t.Fatalf("IssueToken = %T, %v; want a string and no error", issued, err)
 	}
 
-	v, err := d.Validate(ctx, originalToken)
-	user, ok := v.User.(*User)
-	if err != nil || !ok || user == nil || user.ID != userID {
-		t.Fatalf("Validate = %v, %v; want user %q and no error", v, err, userID)
+	verified, err := d.Validate(ctx, originalToken)
+	if user, _ := verified.User.(*User); err != nil || user == nil || user.ID != userID {
+		t.Fatalf("Validate = %v, %v; want user %q and no error", verified, err, userID)
 	}
 
 	refreshed, err := d.RefreshToken(ctx, originalToken)
