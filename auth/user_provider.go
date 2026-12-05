@@ -94,8 +94,9 @@ func (p *MemoryUserProvider) GetByEmail(email string) (*User, error) {
 
 func (p *MemoryUserProvider) lookupByEmailKey(emailKey string) (User, bool) {
 	p.mu.RLock()
+	defer p.mu.RUnlock()
+
 	user, ok := p.users[emailKey]
-	p.mu.RUnlock()
 	return user, ok
 }
 
