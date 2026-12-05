@@ -158,11 +158,11 @@ var _ Hasher = BcryptHasher{}
 
 // Hash returns the bcrypt hash of the password using DefaultCost.
 func (BcryptHasher) Hash(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return "", fmt.Errorf("bcrypt hash: %w", err)
 	}
-	return string(bytes), nil
+	return string(hashed), nil
 }
 
 // Check compares a plaintext password against a bcrypt hash.
@@ -185,11 +185,11 @@ var _ Hasher = Argon2IDHasher{}
 
 // Hash returns the argon2id hash of the password using DefaultParams.
 func (Argon2IDHasher) Hash(password string) (string, error) {
-	s, err := argon2id.CreateHash(password, argon2id.DefaultParams)
+	hashed, err := argon2id.CreateHash(password, argon2id.DefaultParams)
 	if err != nil {
 		return "", fmt.Errorf("argon hash: %w", err)
 	}
-	return s, nil
+	return hashed, nil
 }
 
 // Check compares a plaintext password against an argon2id hash.
