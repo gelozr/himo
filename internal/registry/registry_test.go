@@ -8,13 +8,17 @@ import (
 
 var errNotFound = errors.New("not found")
 
+func newTestRegistry() *Registry[string, int] {
+	return New[string, int](errNotFound)
+}
+
 func TestRegistry_AddAndSetDefault(t *testing.T) {
 	const (
 		firstName   = "a"
 		secondName  = "b"
 		missingName = "missing"
 	)
-	r := New[string, int](errNotFound)
+	r := newTestRegistry()
 
 	if !r.Add(firstName, 1) {
 		t.Fatalf("Add(%s) failed", firstName)
@@ -42,7 +46,7 @@ func TestRegistry_AddAndSetDefault(t *testing.T) {
 
 func TestRegistry_SetReplacesEntry(t *testing.T) {
 	const name = "a"
-	r := New[string, int](errNotFound)
+	r := newTestRegistry()
 	r.Set(name, 1)
 	r.Set(name, 11)
 	if got := r.MustGet(name); got != 11 {
@@ -52,7 +56,7 @@ func TestRegistry_SetReplacesEntry(t *testing.T) {
 
 func TestRegistry_MissingLookup(t *testing.T) {
 	const missingName = "missing"
-	r := New[string, int](errNotFound)
+	r := newTestRegistry()
 	r.Set("a", 1)
 
 	if _, err := r.Get(missingName); !errors.Is(err, errNotFound) {
@@ -64,7 +68,7 @@ func TestRegistry_MissingLookup(t *testing.T) {
 }
 
 func TestRegistry_EmptyDefaultPanics(t *testing.T) {
-	r := New[string, int](errNotFound)
+	r := newTestRegistry()
 	assertPanics(t, "Default on an empty registry", func() {
 		r.Default()
 	})
@@ -88,7 +92,7 @@ func TestRegistry_Concurrent(_ *testing.T) {
 		updatedName = "a"
 		readName    = "b"
 	)
-	r := New[string, int](errNotFound)
+	r := newTestRegistry()
 	r.Set(updatedName, 1)
 	r.Set(readName, 2)
 
