@@ -242,11 +242,12 @@ func TestJWTDriver_RefreshStopsAfterMaxLoginAge(t *testing.T) {
 func TestJWTDriver_ParseRejectsMissingExpiration(t *testing.T) {
 	key := []byte("test-key")
 	d := NewJWTDriver(key)
-	noExp, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{UserID: "u1"}).SignedString(key)
+	claims := Claims{UserID: "u1"}
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(key)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("sign token without expiration: %v", err)
 	}
-	if _, err := d.Parse(noExp); !errors.Is(err, ErrJWTInvalid) {
+	if _, err := d.Parse(token); !errors.Is(err, ErrJWTInvalid) {
 		t.Errorf("token without exp: got %v, want ErrJWTInvalid", err)
 	}
 }
