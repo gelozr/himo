@@ -75,7 +75,7 @@ func (r *Registry[K, V]) SetDefault(name K) error {
 func (r *Registry[K, V]) getLocked(name K) (V, error) {
 	entry, exists := r.entries[name]
 	if !exists {
-		return entry, r.missingNameError(name)
+		return entry, fmt.Errorf("%w: %v", r.missingEntryErr, name)
 	}
 	return entry, nil
 }
@@ -86,10 +86,6 @@ func (r *Registry[K, V]) mustGetLocked(name K) V {
 		panic(err)
 	}
 	return entry
-}
-
-func (r *Registry[K, V]) missingNameError(name K) error {
-	return fmt.Errorf("%w: %v", r.missingEntryErr, name)
 }
 
 func (r *Registry[K, V]) storeEntryLocked(name K, entry V) {
