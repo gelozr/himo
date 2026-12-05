@@ -518,10 +518,11 @@ func testAuthenticate(t *testing.T, fn func(auth.HandlerOption, context.Context,
 				t.Errorf("Authenticate() expected error = %v, got %v", tt.wantErr, err)
 			}
 
-			if err == nil {
-				if user, ok := u.(*MockUser); !ok || user == nil {
-					t.Errorf("Authenticate() = %v (%T), want a non-nil *MockUser", u, u)
-				}
+			if err != nil {
+				return
+			}
+			if user, ok := u.(*MockUser); !ok || user == nil {
+				t.Errorf("Authenticate() = %v (%T), want a non-nil *MockUser", u, u)
 			}
 		})
 	}
