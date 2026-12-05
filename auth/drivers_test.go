@@ -10,6 +10,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+const testJWTSigningKey = "test-key"
+
 func TestNewJWTDriver_CopiesKey(t *testing.T) {
 	const want = "\x01\x02\x03"
 	key := []byte(want)
@@ -22,7 +24,7 @@ func TestNewJWTDriver_CopiesKey(t *testing.T) {
 }
 
 func TestJWTDriver_IssueTokenRejectsNilUser(t *testing.T) {
-	d := NewJWTDriver([]byte("test-key"))
+	d := NewJWTDriver([]byte(testJWTSigningKey))
 	var user *User
 	if token, err := d.IssueToken(t.Context(), user); token != nil || !errors.Is(err, ErrInvalidUser) {
 		t.Fatalf("IssueToken for nil *User = %v, %v; want nil, ErrInvalidUser", token, err)
@@ -32,7 +34,7 @@ func TestJWTDriver_IssueTokenRejectsNilUser(t *testing.T) {
 func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 	const userID = "u1"
 	ctx := t.Context()
-	d := NewJWTDriver([]byte("test-key"))
+	d := NewJWTDriver([]byte(testJWTSigningKey))
 
 	issued, err := d.IssueToken(ctx, &User{ID: userID})
 	originalToken, ok := issued.(string)
@@ -68,7 +70,7 @@ func TestJWTDriver_RevokeAndRefresh(t *testing.T) {
 func TestJWTDriver_RejectsForeignTokens(t *testing.T) {
 	const userID = "u1"
 	ctx := t.Context()
-	key := []byte("test-key")
+	key := []byte(testJWTSigningKey)
 	d := NewJWTDriver(key)
 
 	wrongKeyToken, _, err := NewJWTDriver([]byte("other-key")).Sign(userID, time.Now())
@@ -228,7 +230,7 @@ func TestMemoryUserProvider_HashesPasswords(t *testing.T) {
 }
 
 func TestJWTDriver_RefreshStopsAfterMaxLoginAge(t *testing.T) {
-	d := NewJWTDriver([]byte("test-key"))
+	d := NewJWTDriver([]byte(testJWTSigningKey))
 	authTime := time.Now().Add(-jwtMaxLoginAge - time.Minute)
 	token, _, err := d.Sign("u1", authTime)
 	if err != nil {
@@ -240,7 +242,7 @@ func TestJWTDriver_RefreshStopsAfterMaxLoginAge(t *testing.T) {
 }
 
 func TestJWTDriver_ParseRejectsMissingExpiration(t *testing.T) {
-	key := []byte("test-key")
+	key := []byte(testJWTSigningKey)
 	d := NewJWTDriver(key)
 	claims := Claims{UserID: "u1"}
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(key)
