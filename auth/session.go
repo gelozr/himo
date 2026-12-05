@@ -36,7 +36,7 @@ type session struct {
 }
 
 func (s session) isExpired(now time.Time) bool {
-	return now.After(s.expiresAt)
+	return s.expiresAt.Before(now)
 }
 
 // MemorySessionDriver is an in-memory implementation of SessionDriver.
