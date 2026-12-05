@@ -818,22 +818,19 @@ func testRefreshToken(t *testing.T, fn func(auth.HandlerOption, context.Context,
 		expectedResult any
 	}{
 		{
-			name:           "unsupported",
-			driver:         &MockDriver{},
-			wantErr:        true,
-			wantErrorIs:    auth.ErrRefreshTokenNotSupported,
-			expectedResult: nil,
+			name:        "unsupported",
+			driver:      &MockDriver{},
+			wantErr:     true,
+			wantErrorIs: auth.ErrRefreshTokenNotSupported,
 		},
 		{
-			name:           "failed",
-			driver:         &MockTokenRefresherDriver{shouldFailRefreshToken: true},
-			wantErr:        true,
-			expectedResult: nil,
+			name:    "failed",
+			driver:  &MockTokenRefresherDriver{shouldFailRefreshToken: true},
+			wantErr: true,
 		},
 		{
 			name:           "success",
 			driver:         &MockTokenRefresherDriver{},
-			wantErr:        false,
 			expectedResult: "token",
 		},
 	}
