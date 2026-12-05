@@ -185,15 +185,15 @@ func (d *JWTDriver) RefreshToken(_ context.Context, token string) (any, error) {
 // RevokeToken makes a token unusable before it expires. Expired tokens are a no-op.
 func (d *JWTDriver) RevokeToken(_ context.Context, token string) error {
 	claims, err := d.Parse(token)
-	if errors.Is(err, ErrJWTExpired) {
+	switch {
+	case err == nil:
+		d.revoke(claims)
 		return nil
-	}
-	if err != nil {
+	case errors.Is(err, ErrJWTExpired):
+		return nil
+	default:
 		return fmt.Errorf("parse token: %w", err)
 	}
-
-	d.revoke(claims)
-	return nil
 }
 
 // revoke records the token ID as revoked. It returns false if it already was,
