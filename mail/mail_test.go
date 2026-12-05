@@ -450,7 +450,7 @@ func TestManager_ZeroValue(t *testing.T) {
 	if err := m.SetDefaultDriver(SMTP); !errors.Is(err, ErrMailerNotFound) {
 		t.Errorf("SetDefaultDriver(SMTP) = %v, want ErrMailerNotFound", err)
 	}
-	if err := m.RegisterDriver(SMTP, NewSMTPMailer(Config{})); err == nil {
+	if err := m.RegisterDriver(SMTP, new(SMTPMailer)); err == nil {
 		t.Error("RegisterDriver(SMTP) accepted an uninitialized manager")
 	}
 }
