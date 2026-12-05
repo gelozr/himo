@@ -11,6 +11,7 @@ import (
 
 	"github.com/gelozr/himo/auth"
 	"github.com/gelozr/himo/event"
+	"github.com/gelozr/himo/mail"
 )
 
 func TestRoutes_RegisterLoginMeLogout(t *testing.T) {
@@ -139,8 +140,9 @@ func TestMailFrom(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if from.Name != tc.wantName || from.Address != tc.wantAddress {
-				t.Errorf("MAIL_FROM = %#v, want name %q and address %q", from, tc.wantName, tc.wantAddress)
+			want := mail.Address{Name: tc.wantName, Address: tc.wantAddress}
+			if from != want {
+				t.Errorf("mailFrom() = %#v, want %#v", from, want)
 			}
 		})
 	}
