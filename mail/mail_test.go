@@ -50,8 +50,7 @@ func TestBuildMessage(t *testing.T) {
 	m := testMessage()
 	msg := parseTestMessage(t, buildTestMessage(t, m))
 
-	subject, _ := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject"))
-	if subject != m.Subject {
+	if subject, _ := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject")); subject != m.Subject {
 		t.Errorf("Subject = %q", subject)
 	}
 	if to, err := msg.Header.AddressList("To"); err != nil || to[0].Name != m.To[0].Name {
