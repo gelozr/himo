@@ -39,14 +39,15 @@ func TestBroker_RoutesByType(t *testing.T) {
 	handlerErr := errors.New("boom")
 	bus.Subscribe(func(context.Context, userCreated) error { return handlerErr })
 
-	if err := broker.Publish(ctx, userCreated{ID: userID}); !errors.Is(err, handlerErr) {
+	created := userCreated{ID: userID}
+	if err := broker.Publish(ctx, created); !errors.Is(err, handlerErr) {
 		t.Errorf("Publish error = %v, want %v", err, handlerErr)
 	}
 	if want := []string{userID}; !slices.Equal(got, want) {
 		t.Errorf("handler got %v, want %v", got, want)
 	}
 
-	if err := broker.Publish(ctx, &userCreated{}); err == nil {
+	if err := broker.Publish(ctx, &created); err == nil {
 		t.Error("expected error for unregistered pointer type")
 	}
 	if err := broker.Publish(ctx, nil); err == nil {
