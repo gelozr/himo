@@ -165,16 +165,14 @@ func TestManager_New(t *testing.T) {
 	t.Parallel()
 	t.Run("NoOptions", func(t *testing.T) {
 		t.Parallel()
-		a := auth.New()
-		if a == nil {
+		if a := auth.New(); a == nil {
 			t.Errorf("New() expected non-nil")
 		}
 	})
 
 	t.Run("WithHandlerOption", func(t *testing.T) {
 		t.Parallel()
-		a := auth.New(auth.HandlerOption{})
-		if a == nil {
+		if a := auth.New(auth.HandlerOption{}); a == nil {
 			t.Errorf("New() with option expected non-nil")
 		}
 	})
