@@ -28,7 +28,7 @@ func Valid(address string) bool {
 			return false
 		}
 		// Go's parser unquotes the local part and rejects an empty one.
-		address = "x@" + address[len(quotedPrefix):]
+		address = "x@" + strings.TrimPrefix(address, quotedPrefix)
 	}
 	// Go's parser accepts IP literals without the SMTP IPv6 tag.
 	local, literalSuffix, _ := strings.Cut(address, addressLiteralPrefix)
