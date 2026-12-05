@@ -427,7 +427,7 @@ func TestManager(t *testing.T) {
 	if err := m.SetDefaultDriver(fakeDriver); err != nil {
 		t.Fatalf("SetDefaultDriver(%q) = %v", fakeDriver, err)
 	}
-	if err := m.Send(t.Context(), testMessage()); err != nil {
+	if err := m.Send(t.Context(), &Message{}); err != nil {
 		t.Error(err)
 	}
 }
