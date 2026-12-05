@@ -25,7 +25,6 @@ func TestBroker_ZeroValue(t *testing.T) {
 }
 
 func TestBroker_RoutesByType(t *testing.T) {
-	const userID = "1"
 	ctx := t.Context()
 	broker := NewBroker()
 	bus := NewBus[userCreated]()
@@ -39,11 +38,11 @@ func TestBroker_RoutesByType(t *testing.T) {
 	handlerErr := errors.New("boom")
 	bus.Subscribe(func(context.Context, userCreated) error { return handlerErr })
 
-	created := userCreated{ID: userID}
+	created := userCreated{ID: "1"}
 	if err := broker.Publish(ctx, created); !errors.Is(err, handlerErr) {
 		t.Errorf("Publish error = %v, want %v", err, handlerErr)
 	}
-	if want := []string{userID}; !slices.Equal(got, want) {
+	if want := []string{created.ID}; !slices.Equal(got, want) {
 		t.Errorf("handler got %v, want %v", got, want)
 	}
 
