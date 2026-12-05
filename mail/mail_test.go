@@ -449,7 +449,7 @@ func TestManager_ZeroValue(t *testing.T) {
 	if _, err := m.Mailer(SMTP); !errors.Is(err, ErrMailerNotFound) {
 		t.Errorf("Mailer(SMTP) = %v, want ErrMailerNotFound", err)
 	}
-	if err := m.Send(t.Context(), testMessage()); !errors.Is(err, ErrMailerNotFound) {
+	if err := m.Send(t.Context(), nil); !errors.Is(err, ErrMailerNotFound) {
 		t.Errorf("Send() = %v, want ErrMailerNotFound", err)
 	}
 	if err := m.SetDefaultDriver(SMTP); !errors.Is(err, ErrMailerNotFound) {
