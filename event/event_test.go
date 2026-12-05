@@ -112,7 +112,7 @@ func TestBus_PublishNilInterface(t *testing.T) {
 		return handlerErr
 	})
 
-	if err := bus.Publish(ctx, namer(nil)); !errors.Is(err, handlerErr) {
+	if err := bus.Publish(ctx, nil); !errors.Is(err, handlerErr) {
 		t.Errorf("Publish returned %v, want %v", err, handlerErr)
 	}
 	if err := NewBus[userCreated]().Publish(ctx, nil); err == nil {
