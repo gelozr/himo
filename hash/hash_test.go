@@ -295,7 +295,8 @@ func TestManager_Check(t *testing.T) {
 func testMockChecks(t *testing.T, check func(string, string) (bool, error), setup func(*testing.T, *mockHasher)) {
 	t.Helper()
 
-	const hashed = "mock:123456"
+	const matchingPassword = "123456"
+	const hashed = "mock:" + matchingPassword
 
 	tests := []struct {
 		name          string
@@ -305,7 +306,7 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 	}{
 		{
 			name:          "check success",
-			password:      "123456",
+			password:      matchingPassword,
 			expectedCheck: true,
 		},
 		{
