@@ -79,7 +79,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 	issuedAt := jwt.NewNumericDate(now)
 	expiresAt := jwt.NewNumericDate(now.Add(jwtTTL))
 
-	c := Claims{
+	claims := Claims{
 		UserID:   uid,
 		AuthTime: jwt.NewNumericDate(authTime),
 		RegisteredClaims: jwt.RegisteredClaims{
@@ -90,7 +90,7 @@ func (d *JWTDriver) Sign(uid string, authTime time.Time) (string, time.Time, err
 		},
 	}
 
-	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(d.key)
+	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(d.key)
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("signing token: %w", err)
 	}
