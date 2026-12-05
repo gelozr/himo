@@ -294,12 +294,11 @@ func TestSMTPMailer_SendQuotedMailboxes(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := <-got
-	want := []string{
+	assertSMTPEnvelope(t, msg.envelope, []string{
 		"MAIL FROM:<" + m.From.Address + ">",
 		"RCPT TO:<" + m.To[0].Address + ">",
 		"RCPT TO:<" + m.To[1].Address + ">",
-	}
-	assertSMTPEnvelope(t, msg.envelope, want)
+	})
 	parsed := parseTestMessage(t, msg.data)
 	if from := parsed.Header.Get("From"); from != `"Sender" <`+m.From.Address+">" {
 		t.Errorf("From = %q", from)
