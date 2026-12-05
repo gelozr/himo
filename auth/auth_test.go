@@ -202,9 +202,7 @@ func testExtend(t *testing.T, extend func(string, auth.HandlerOption) error) {
 
 func TestManager_Extend(t *testing.T) {
 	t.Parallel()
-	testExtend(t, func(name string, opt auth.HandlerOption) error {
-		return auth.New().Extend(name, opt)
-	})
+	testExtend(t, auth.New().Extend)
 }
 
 func Test_Extend(t *testing.T) {
