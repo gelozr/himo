@@ -254,13 +254,13 @@ func TestJWTDriver_ParseRejectsMissingExpiration(t *testing.T) {
 func TestMemoryUserProvider_EmailIsCaseInsensitive(t *testing.T) {
 	const email = "A@Example.com"
 	const password = "secret"
-	tooLongPassword := strings.Repeat("a", 73)
 	ctx := t.Context()
 	p := NewMemoryUserProvider()
 	if _, err := p.RegisterUser(ctx, &User{Email: email, Password: password}); err != nil {
 		t.Fatalf("register original email: %v", err)
 	}
-	if _, err := p.RegisterUser(ctx, &User{Email: strings.ToLower(email), Password: tooLongPassword}); !errors.Is(err, ErrUserAlreadyExists) {
+	duplicate := &User{Email: strings.ToLower(email), Password: strings.Repeat("a", 73)}
+	if _, err := p.RegisterUser(ctx, duplicate); !errors.Is(err, ErrUserAlreadyExists) {
 		t.Errorf("register email with different case: got %v, want ErrUserAlreadyExists", err)
 	}
 	if _, err := p.FindByCredentials(ctx, PasswordCredentials{Email: strings.ToUpper(email), Password: password}); err != nil {
