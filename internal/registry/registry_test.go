@@ -62,19 +62,17 @@ func TestRegistry_MissingLookup(t *testing.T) {
 	if _, err := r.Get(missingName); !errors.Is(err, errNotFound) {
 		t.Errorf("Get(%s) = %v, want errNotFound", missingName, err)
 	}
-	assertPanics(t, "MustGet("+missingName+")", func() {
-		r.MustGet(missingName)
+	assertPanics(t, "MustGet("+missingName+")", func() int {
+		return r.MustGet(missingName)
 	})
 }
 
 func TestRegistry_EmptyDefaultPanics(t *testing.T) {
 	r := newTestRegistry()
-	assertPanics(t, "Default on an empty registry", func() {
-		r.Default()
-	})
+	assertPanics(t, "Default on an empty registry", r.Default)
 }
 
-func assertPanics(t *testing.T, operation string, run func()) {
+func assertPanics(t *testing.T, operation string, run func() int) {
 	t.Helper()
 	defer func() {
 		t.Helper()
