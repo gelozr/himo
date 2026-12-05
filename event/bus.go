@@ -90,7 +90,7 @@ func (b *Bus[T]) Wait() {
 }
 
 // Type is the event type the bus accepts; Broker routes on it.
-func (b *Bus[T]) Type() reflect.Type {
+func (*Bus[T]) Type() reflect.Type {
 	return reflect.TypeFor[T]()
 }
 
