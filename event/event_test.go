@@ -102,6 +102,7 @@ func TestBus_TypeReturnsInterfaceType(t *testing.T) {
 }
 
 func TestBus_PublishNilInterface(t *testing.T) {
+	ctx := t.Context()
 	bus := NewBus[namer]()
 	handlerErr := errors.New("handler called")
 	bus.Subscribe(func(_ context.Context, event namer) error {
@@ -111,10 +112,10 @@ func TestBus_PublishNilInterface(t *testing.T) {
 		return handlerErr
 	})
 
-	if err := bus.Publish(t.Context(), namer(nil)); !errors.Is(err, handlerErr) {
+	if err := bus.Publish(ctx, namer(nil)); !errors.Is(err, handlerErr) {
 		t.Errorf("Publish returned %v, want %v", err, handlerErr)
 	}
-	if err := NewBus[userCreated]().Publish(t.Context(), nil); err == nil {
+	if err := NewBus[userCreated]().Publish(ctx, nil); err == nil {
 		t.Error("expected error for nil event on a concrete bus")
 	}
 }
