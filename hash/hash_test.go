@@ -59,6 +59,8 @@ func TestArgon2IDHasher_RoundTrip(t *testing.T) {
 const (
 	missingMethod hash.Method = "not found hasher"
 	mockMethod    hash.Method = "mock"
+	mockPassword              = "123456"
+	mockHash                  = "mock:" + mockPassword
 )
 
 type mockHasher struct {
@@ -259,14 +261,12 @@ func TestManager_Hash(t *testing.T) {
 func testMockHashes(t *testing.T, hashPassword func(string) (string, error), setup func(*testing.T, *mockHasher)) {
 	t.Helper()
 
-	const password = "123456"
-
 	tests := []struct {
 		name         string
 		expectedHash string
 		fail         bool
 	}{
-		{name: "hash success", expectedHash: "mock:" + password},
+		{name: "hash success", expectedHash: mockHash},
 		{name: "hash failed", fail: true},
 	}
 
@@ -275,7 +275,7 @@ func testMockHashes(t *testing.T, hashPassword func(string) (string, error), set
 			hasher := &mockHasher{shouldFailHash: tt.fail}
 			setup(t, hasher)
 
-			got, err := hashPassword(password)
+			got, err := hashPassword(mockPassword)
 			if (err != nil) != tt.fail {
 				t.Errorf("Hash() expected error = %v, got %v", tt.fail, err)
 			}
@@ -297,9 +297,6 @@ func TestManager_Check(t *testing.T) {
 func testMockChecks(t *testing.T, check func(string, string) (bool, error), setup func(*testing.T, *mockHasher)) {
 	t.Helper()
 
-	const matchingPassword = "123456"
-	const hashed = "mock:" + matchingPassword
-
 	tests := []struct {
 		name          string
 		password      string
@@ -308,7 +305,7 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 	}{
 		{
 			name:          "check success",
-			password:      matchingPassword,
+			password:      mockPassword,
 			expectedCheck: true,
 		},
 		{
@@ -323,7 +320,7 @@ func testMockChecks(t *testing.T, check func(string, string) (bool, error), setu
 			hasher := &mockHasher{shouldFailCheck: tt.fail}
 			setup(t, hasher)
 
-			ok, err := check(tt.password, hashed)
+			ok, err := check(tt.password, mockHash)
 			if (err != nil) != tt.fail {
 				t.Errorf("Check() expected error = %v, got %v", tt.fail, err)
 			}
