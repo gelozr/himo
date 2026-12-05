@@ -100,7 +100,7 @@ func TestBuildMessage_FoldsLongHeaders(t *testing.T) {
 
 func TestBuildMessage_FoldsLongDisplayNames(t *testing.T) {
 	m := testMessage()
-	name := strings.TrimSpace(strings.Repeat("привет ", 60))
+	name := strings.TrimSuffix(strings.Repeat("привет ", 60), " ")
 	m.From.Name, m.To[0].Name = name, name
 
 	msg := parseTestMessage(t, buildTestMessage(t, m))
