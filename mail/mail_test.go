@@ -273,12 +273,11 @@ func TestSMTPMailer_SendRequiresSMTPUTF8(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := []string{
+			assertSMTPEnvelope(t, (<-got).envelope, []string{
 				"MAIL FROM:<" + tc.from + "> BODY=8BITMIME SMTPUTF8",
 				"RCPT TO:<" + m.To[0].Address + ">",
 				"RCPT TO:<" + tc.secondRecipient + ">",
-			}
-			assertSMTPEnvelope(t, (<-got).envelope, want)
+			})
 		})
 	}
 }
