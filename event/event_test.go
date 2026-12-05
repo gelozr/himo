@@ -10,6 +10,8 @@ import (
 	"time"
 )
 
+const reentrantPublishTimeout = time.Second
+
 type userCreated struct{ ID string }
 
 type namer interface{ Name() string }
@@ -87,7 +89,7 @@ func TestBroker_RegisterBusTypeCanPublish(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Publish in Publisher.Type returned %v", err)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(reentrantPublishTimeout):
 		t.Fatal("RegisterBus blocked when Publisher.Type called Publish")
 	}
 	if err := broker.Publish(ctx, userCreated{}); err != nil {
@@ -186,7 +188,7 @@ func TestBus_AsyncWrapperCanPublish(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Publish in wrapper returned %v", err)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(reentrantPublishTimeout):
 		t.Fatal("SubscribeAsync blocked when the wrapper called Publish")
 	}
 	if err := bus.Publish(ctx, userCreated{}); !errors.Is(err, handlerErr) {
