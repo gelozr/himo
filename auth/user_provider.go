@@ -46,8 +46,10 @@ type MemoryUserProvider struct {
 	users map[string]User
 }
 
-var _ UserProvider[any, any] = (*MemoryUserProvider)(nil)
-var _ UserRegisterer[any] = (*MemoryUserProvider)(nil)
+var (
+	_ UserProvider[any, any] = (*MemoryUserProvider)(nil)
+	_ UserRegisterer[any]    = (*MemoryUserProvider)(nil)
+)
 
 // NewMemoryUserProvider creates an empty in-memory provider.
 // Intended for testing or demos; not for production use.
