@@ -95,7 +95,7 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, messageData []byte) erro
 	defer func() { _ = client.Close() }()
 
 	if !implicitTLS {
-		if ok, _ := client.Extension("STARTTLS"); ok {
+		if advertised, _ := client.Extension("STARTTLS"); advertised {
 			if err := client.StartTLS(tlsCfg); err != nil {
 				return fmt.Errorf("start tls: %w", err)
 			}
@@ -136,7 +136,7 @@ func (s *SMTPMailer) deliver(conn net.Conn, m *Message, messageData []byte) erro
 }
 
 func checkSMTPUTF8(client *smtp.Client, m *Message) error {
-	if ok, _ := client.Extension("SMTPUTF8"); ok {
+	if advertised, _ := client.Extension("SMTPUTF8"); advertised {
 		return nil
 	}
 	requiresSMTPUTF8 := func(a Address) bool {
