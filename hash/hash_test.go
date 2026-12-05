@@ -57,10 +57,11 @@ func TestArgon2IDHasher_RoundTrip(t *testing.T) {
 }
 
 const (
-	missingMethod hash.Method = "not found hasher"
-	mockMethod    hash.Method = "mock"
-	mockPassword              = "123456"
-	mockHash                  = "mock:" + mockPassword
+	missingMethod  hash.Method = "not found hasher"
+	mockMethod     hash.Method = "mock"
+	mockPassword               = "123456"
+	mockHashPrefix             = "mock:"
+	mockHash                   = mockHashPrefix + mockPassword
 )
 
 type mockHasher struct {
@@ -77,7 +78,7 @@ func (m *mockHasher) Hash(password string) (string, error) {
 		return "", errors.New("hash failed")
 	}
 
-	return "mock:" + password, nil
+	return mockHashPrefix + password, nil
 }
 
 func (m *mockHasher) Check(password, hash string) (bool, error) {
@@ -87,7 +88,7 @@ func (m *mockHasher) Check(password, hash string) (bool, error) {
 		return false, errors.New("check failed")
 	}
 
-	return "mock:"+password == hash, nil
+	return mockHashPrefix+password == hash, nil
 }
 
 func TestManager_HashCheckWithDefaultHasher(t *testing.T) {
