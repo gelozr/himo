@@ -178,11 +178,12 @@ func TestManager_New(t *testing.T) {
 	})
 }
 
-func testExtend(t *testing.T, fn func(auth.HandlerOption) error) {
+func testExtend(t *testing.T, extend func(string, auth.HandlerOption) error) {
+	const handlerName = "test"
 	t.Run("valid", func(t *testing.T) {
 		t.Parallel()
 		option := auth.HandlerOption{Driver: &MockDriver{}, UserProvider: &MockUserProvider{}}
-		if err := fn(option); err != nil {
+		if err := extend(handlerName, option); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 	})
@@ -193,7 +194,7 @@ func testExtend(t *testing.T, fn func(auth.HandlerOption) error) {
 				t.Errorf("expected panic for nil driver or user provider")
 			}
 		}()
-		if err := fn(auth.HandlerOption{}); err != nil {
+		if err := extend(handlerName, auth.HandlerOption{}); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 	})
@@ -201,17 +202,14 @@ func testExtend(t *testing.T, fn func(auth.HandlerOption) error) {
 
 func TestManager_Extend(t *testing.T) {
 	t.Parallel()
-	testExtend(t, func(opt auth.HandlerOption) error {
-		a := auth.New()
-		return a.Extend("test", opt)
+	testExtend(t, func(name string, opt auth.HandlerOption) error {
+		return auth.New().Extend(name, opt)
 	})
 }
 
 func Test_Extend(t *testing.T) {
 	t.Parallel()
-	testExtend(t, func(opt auth.HandlerOption) error {
-		return auth.Extend("test", opt)
-	})
+	testExtend(t, auth.Extend)
 }
 
 func testSetDefault(t *testing.T, setDefault func(string) error) {
