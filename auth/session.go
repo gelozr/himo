@@ -66,8 +66,8 @@ func (m *MemorySessionDriver) Validate(_ context.Context, proof any) (Verified[a
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	storedSession, ok := m.sessions[sessionID]
-	if !ok {
+	storedSession, found := m.sessions[sessionID]
+	if !found {
 		return Verified[any]{}, ErrSessionNotFound
 	}
 
@@ -76,9 +76,7 @@ func (m *MemorySessionDriver) Validate(_ context.Context, proof any) (Verified[a
 		return Verified[any]{}, ErrSessionExpired
 	}
 
-	return Verified[any]{
-		User: &User{ID: storedSession.userID},
-	}, nil
+	return Verified[any]{User: &User{ID: storedSession.userID}}, nil
 }
 
 // Login generates a new session ID for the given user and stores it in memory.
