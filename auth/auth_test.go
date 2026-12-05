@@ -30,15 +30,15 @@ func (m *MockUserProvider) FindByCredentials(_ context.Context, _ any) (any, err
 
 type MockUserProviderWithRegister struct {
 	MockUserProvider
-	shouldFailRegister bool
-	registerCalled     bool
+	registerError  error
+	registerCalled bool
 }
 
 func (m *MockUserProviderWithRegister) RegisterUser(_ context.Context, _ any) (any, error) {
 	m.registerCalled = true
 
-	if m.shouldFailRegister {
-		return nil, errors.New("register error")
+	if m.registerError != nil {
+		return nil, m.registerError
 	}
 
 	return m.user, nil
@@ -431,22 +431,21 @@ func Test_LookupHandler(t *testing.T) {
 
 func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context, *MockUser) (any, error)) {
 	registeredUser := &MockUser{ID: "registered"}
+	registerError := errors.New("register error")
 	tests := []struct {
 		name         string
 		userProvider auth.UserProvider[any, any]
-		wantErr      bool
-		wantErrorIs  error
+		wantErr      error
 	}{
 		{
 			name:         "unsupported",
 			userProvider: &MockUserProvider{},
-			wantErr:      true,
-			wantErrorIs:  auth.ErrRegisterUserNotSupported,
+			wantErr:      auth.ErrRegisterUserNotSupported,
 		},
 		{
 			name:         "failed",
-			userProvider: &MockUserProviderWithRegister{shouldFailRegister: true},
-			wantErr:      true,
+			userProvider: &MockUserProviderWithRegister{registerError: registerError},
+			wantErr:      registerError,
 		},
 		{
 			name:         "success",
@@ -464,12 +463,8 @@ func testRegisterUser(t *testing.T, fn func(auth.HandlerOption, context.Context,
 				t.Errorf("MockUserProviderWithRegister RegisterUser() expected to be called")
 			}
 
-			if (err != nil) != tt.wantErr {
+			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("RegisterUser() expected error = %v, got %v", tt.wantErr, err)
-			}
-
-			if tt.wantErrorIs != nil && !errors.Is(err, tt.wantErrorIs) {
-				t.Errorf("RegisterUser() expected error = %v, got %v", tt.wantErrorIs, err)
 			}
 
 			if err == nil && usr != registeredUser {
