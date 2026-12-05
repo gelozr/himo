@@ -399,8 +399,8 @@ func TestZeroValueManagerMissingHandler(t *testing.T) {
 		t.Parallel()
 		defer func() {
 			recovered := recover()
-			err, ok := recovered.(error)
-			if !ok || !errors.Is(err, auth.ErrHandlerNotFound) {
+			err, _ := recovered.(error)
+			if !errors.Is(err, auth.ErrHandlerNotFound) {
 				t.Errorf("MustHandler() panicked with %v, want ErrHandlerNotFound", recovered)
 			}
 		}()
