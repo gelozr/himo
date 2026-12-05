@@ -83,14 +83,14 @@ func (p *MemoryUserProvider) FindByCredentials(_ context.Context, credentials an
 
 // GetByEmail returns a copy of the user with the given email or ErrUserNotFound.
 func (p *MemoryUserProvider) GetByEmail(email string) (*User, error) {
-	user, ok := p.lookupUser(strings.ToLower(email))
+	user, ok := p.lookupByEmailKey(strings.ToLower(email))
 	if !ok {
 		return nil, ErrUserNotFound
 	}
 	return &user, nil
 }
 
-func (p *MemoryUserProvider) lookupUser(emailKey string) (User, bool) {
+func (p *MemoryUserProvider) lookupByEmailKey(emailKey string) (User, bool) {
 	p.mu.RLock()
 	user, ok := p.users[emailKey]
 	p.mu.RUnlock()
@@ -107,7 +107,7 @@ func (p *MemoryUserProvider) RegisterUser(_ context.Context, user any) (any, err
 	}
 
 	emailKey := strings.ToLower(input.Email)
-	if _, exists := p.lookupUser(emailKey); exists {
+	if _, exists := p.lookupByEmailKey(emailKey); exists {
 		return nil, ErrUserAlreadyExists
 	}
 
