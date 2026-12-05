@@ -112,7 +112,7 @@ func (m *MemorySessionDriver) Logout(_ context.Context, sessionID string) error 
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	if _, ok := m.sessions[sessionID]; !ok {
+	if _, found := m.sessions[sessionID]; !found {
 		return ErrSessionNotFound
 	}
 
