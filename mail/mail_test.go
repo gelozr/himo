@@ -323,11 +323,10 @@ func TestSMTPMailer_SendIPv6AddressLiterals(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := <-got
-	want := []string{
+	assertSMTPEnvelope(t, msg.envelope, []string{
 		"MAIL FROM:<" + m.From.Address + ">",
 		"RCPT TO:<" + m.To[0].Address + ">",
-	}
-	assertSMTPEnvelope(t, msg.envelope, want)
+	})
 	parsed := parseTestMessage(t, msg.data)
 	for header, address := range map[string]string{"From": m.From.Address, "To": m.To[0].Address} {
 		if value := parsed.Header.Get(header); value != "<"+address+">" {
