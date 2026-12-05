@@ -104,9 +104,10 @@ func TestRegistry_Concurrent(_ *testing.T) {
 			_ = r.SetDefault(updatedName)
 		}
 	})
+	defer writer.Wait()
+
 	for range iterations {
 		_ = r.Default()
 		_, _ = r.Get(readName)
 	}
-	writer.Wait()
 }
