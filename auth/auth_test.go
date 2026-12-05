@@ -392,11 +392,12 @@ func TestManager_LookupHandler(t *testing.T) {
 
 func TestZeroValueManagerMissingHandler(t *testing.T) {
 	t.Parallel()
+	const handlerName = "missing"
 	var manager auth.Manager
 
 	t.Run("lookup", func(t *testing.T) {
 		t.Parallel()
-		if handler, err := manager.LookupHandler("missing"); handler != nil || !errors.Is(err, auth.ErrHandlerNotFound) {
+		if handler, err := manager.LookupHandler(handlerName); handler != nil || !errors.Is(err, auth.ErrHandlerNotFound) {
 			t.Errorf("LookupHandler() = (%v, %v), want (nil, ErrHandlerNotFound)", handler, err)
 		}
 	})
@@ -409,11 +410,11 @@ func TestZeroValueManagerMissingHandler(t *testing.T) {
 				t.Errorf("MustHandler() panicked with %v, want ErrHandlerNotFound", recovered)
 			}
 		}()
-		manager.MustHandler("missing")
+		manager.MustHandler(handlerName)
 	})
 	t.Run("set default", func(t *testing.T) {
 		t.Parallel()
-		if err := manager.SetDefault("missing"); !errors.Is(err, auth.ErrHandlerNotFound) {
+		if err := manager.SetDefault(handlerName); !errors.Is(err, auth.ErrHandlerNotFound) {
 			t.Errorf("SetDefault() = %v, want ErrHandlerNotFound", err)
 		}
 	})
