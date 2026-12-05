@@ -24,7 +24,7 @@ var taggedIPv6Literal = regexp.MustCompile(`(?i)` + regexp.QuoteMeta(taggedIPv6P
 func Valid(address string) bool {
 	if strings.HasPrefix(address, `"`) {
 		quotedPrefix := leadingQuotedLocal.FindString(address)
-		if quotedPrefix == "" || !validQuotedLocal(quotedPrefix[1:len(quotedPrefix)-len(quotedLocalSuffix)]) {
+		if quotedPrefix == "" || !validQuotedLocal(strings.TrimSuffix(quotedPrefix[1:], quotedLocalSuffix)) {
 			return false
 		}
 		// Go's parser unquotes the local part and rejects an empty one.
