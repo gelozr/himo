@@ -313,7 +313,8 @@ func mailFrom() (mail.Address, error) {
 	if err != nil {
 		return mail.Address{}, fmt.Errorf("MAIL_FROM: %w", err)
 	}
-	return mail.Address{Name: cmp.Or(parsed.Name, "himo"), Address: parsed.Address}, nil
+	parsed.Name = cmp.Or(parsed.Name, "himo")
+	return mail.Address(*parsed), nil
 }
 
 const maxJSONBodyBytes = 1 << 20
