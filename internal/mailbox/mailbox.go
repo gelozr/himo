@@ -51,7 +51,8 @@ func validQuotedLocal(local string) bool {
 		switch ch := local[i]; {
 		case ch == '\\':
 			i++
-			if local[i] < ' ' || local[i] > '~' {
+			escaped := local[i]
+			if escaped < ' ' || escaped > '~' {
 				return false
 			}
 		case ch < ' ' || ch == '\x7f':
