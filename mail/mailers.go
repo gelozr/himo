@@ -70,11 +70,10 @@ func (s *SMTPMailer) Send(ctx context.Context, m *Message) error {
 	stopClosingOnCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stopClosingOnCancel()
 
-	deliveryErr := s.deliver(conn, m, messageData)
-	if deliveryErr == nil {
-		return nil
+	if deliveryErr := s.deliver(conn, m, messageData); deliveryErr != nil {
+		return cmp.Or(ctx.Err(), deliveryErr)
 	}
-	return cmp.Or(ctx.Err(), deliveryErr)
+	return nil
 }
 
 func (s *SMTPMailer) deliver(conn net.Conn, m *Message, messageData []byte) error {
